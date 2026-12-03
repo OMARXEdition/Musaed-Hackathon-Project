@@ -3,10 +3,14 @@
 ## Vision
 A friendly, gamified AI learning platform for people of all ages.
 
-## Visual identity (proposed)
-- Primary: #6366F1; secondary: #8B5CF6
-- Success: #22C55E; error: #EF4444
-- Background: #F8FAFC; font: Inter; radius: 12px
+## Visual identity — Soft Blue
+- Main background: `#F5F8FC`
+- Secondary background: `#E1EBF7`
+- Borders and accents: `#B5CBE8`
+- Secondary interactive elements: `#547EAD`
+- Primary buttons and headings: `#294B72`
+- Keep styling clean and minimal, with accessible typography, clear contrast, subtle borders, and comfortable spacing.
+- Design responsive layouts that remain readable and usable on mobile and desktop.
 
 ## Rules
 - Use readable text, large buttons, accessible contrast and keyboard navigation.
@@ -16,6 +20,22 @@ A friendly, gamified AI learning platform for people of all ages.
 
 ## Screens
 Homepage, onboarding, level selection, interactive tutorial, challenge, completion.
+
+### Login and onboarding (MVP)
+- Center the login form horizontally and vertically on a full-screen `#F5F8FC` background. Use one responsive, restrained form card with comfortable spacing.
+- Keep the form to username, email, and password with a password visibility toggle. Show field validation errors only after that field is touched or the form is submitted.
+- Use the approved blue palette, simple labels, subtle borders, and visible keyboard focus.
+- Mark form submission as a demo until the backend team agrees on an authentication contract. Preserve the starter backend health check through a discreet local utility control.
+
+### Robot mascot
+- Use an original 32 × 32 SVG pixel grid scaled to approximately 96 px tall, with crisp stepped edges, an oversized dark navy face, expressive light-blue pixel eyes, and a compact blue body, arms, and legs.
+- Use the approved Soft Blue palette. Keep the character flat and pixelated; avoid smooth curves and glowing effects.
+- Place it in the open background beside the centered login card on wider screens; hide it when space is too narrow to preserve the form layout.
+- Keep the eyes and each arm and leg independently controllable. Planned future behavior: let the pixel character move freely around the background; implement movement and reactions separately.
+
+### Visual restraint
+- Avoid excessive gradients, glows, decorative sparkles, and promotional slogans.
+- Prefer simple layouts and purposeful decoration that supports the learning experience.
 
 ## Gamification
 Levels, progress bars, experience points and achievement badges, where feasible within MVP scope.

@@ -35,10 +35,12 @@ Enable users to communicate with AI confidently, effectively, safely, and indepe
 
 - User registration using email and password.
 - User login using email and password.
+- Registration and login forms collect only email and password; no username field is required for the MVP.
 - Email and password validation.
 - Duplicate email prevention.
 - Secure password hashing.
 - Secure session management.
+- Persistent server-side sessions identified by secure HTTP-only cookies; no bearer token is stored in the browser.
 - Protected user dashboard and user-specific endpoints.
 - Logout functionality.
 - User-friendly Arabic authentication error messages.
@@ -76,6 +78,7 @@ Enable users to communicate with AI confidently, effectively, safely, and indepe
 
 ### 5.5 Database Integration
 
+- SQLite is the MVP database for accounts, lessons, server-side sessions, and progress. Deployment must provide persistent storage for the database file and serve the frontend and API from the same site.
 - Store registered user accounts.
 - Store email addresses with a unique constraint.
 - Store secure password hashes instead of plain-text passwords.
@@ -114,6 +117,13 @@ The user should understand how additional instructions affect AI responses.
 Teach the user to identify AI mistakes, verify important information and avoid sharing sensitive personal information.
 
 The user should understand that AI is not always correct.
+
+### Lesson IDs and completion
+
+- Lesson `1` is Understanding AI (`chat`), lesson `2` is Writing and Improving Prompts (`prompt`), and lesson `3` is AI Safety and Critical Thinking (`quiz`). IDs are stable across the API and database.
+- Lessons `1` and `2` are completed only when the authenticated user passes `POST /api/evaluate` with a backend-validated score of at least `70` out of `100`. A chat reply alone does not complete a lesson.
+- Lesson `3` is completed only when the backend validates the correct safety-quiz answer through `POST /api/progress/complete`. The example correct answer ID is `verify-original-message`.
+- Passing a lesson writes one progress record for that authenticated user and lesson. Repeated passes do not create duplicate records. The completion screen appears after all three lessons are completed.
 
 ## 7. Optional Features (P1)
 

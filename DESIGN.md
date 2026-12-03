@@ -28,10 +28,11 @@ Homepage, onboarding, level selection, interactive tutorial, challenge, completi
 - Mark form submission as a demo until the backend team agrees on an authentication contract. Preserve the starter backend health check through a discreet local utility control.
 
 ### Robot mascot
-- Use an original 32 × 32 SVG pixel grid scaled to approximately 96 px tall, with crisp stepped edges, an oversized dark navy face, expressive light-blue pixel eyes, and a compact blue body, arms, and legs.
-- Use the approved Soft Blue palette. Keep the character flat and pixelated; avoid smooth curves and glowing effects.
+- Use an original 32 × 32 SVG pixel grid scaled to approximately 96 px tall. Match the reference with a rounded, stepped head, compact body, dark outlines, subtle block-shaded blues, and expressive cyan-like terminal eyes made from the approved light blues.
+- Use the approved Soft Blue palette. Keep the character flat and pixelated; avoid smooth curves, gradients, and glowing effects.
 - Place it in the open background beside the centered login card on wider screens; hide it when space is too narrow to preserve the form layout.
-- Keep the eyes and each arm and leg independently controllable. Planned future behavior: let the pixel character move freely around the background; implement movement and reactions separately.
+- Keep each eye, arm, and leg independently controllable. Let the character roam horizontally and vertically around the background, stay within the viewport, and route around the login form without intercepting input.
+- Animate alternating arms and legs while walking. Have the character pause to rest occasionally, then choose a new direction. Respect reduced-motion preferences and hide it on narrow mobile layouts.
 
 ### Visual restraint
 - Avoid excessive gradients, glows, decorative sparkles, and promotional slogans.

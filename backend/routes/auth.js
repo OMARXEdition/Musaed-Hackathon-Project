@@ -1,14 +1,11 @@
 const express = require('express');
-const session = require('express-session');
 const bcrypt = require('bcryptjs');
 const { promisify } = require('node:util');
-const SqliteSessionStore = require('../services/sqliteSessionStore');
 
 function createAuthRouter(db, frontendOrigin) {
   const router = express.Router();
   const cookieName = 'musaed.sid';
   const cookie = { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/' };
-  let sessions;
 
   router.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -21,17 +18,6 @@ function createAuthRouter(db, frontendOrigin) {
   });
 
   router.use(express.json({ limit: '8kb' }));
-  router.use((req, res, next) => {
-    if (!sessions) {
-      if (!process.env.SESSION_SECRET) return res.status(503).json({ error: 'خدمة الحسابات غير متاحة الآن.' });
-      sessions = session({
-        name: cookieName, secret: process.env.SESSION_SECRET, store: new SqliteSessionStore(db),
-        resave: false, saveUninitialized: false, cookie: { ...cookie, maxAge: 7 * 86400000 },
-      });
-    }
-    sessions(req, res, next);
-  });
-
   const attempts = new Map();
   const windowMs = 15 * 60000;
   setInterval(() => {

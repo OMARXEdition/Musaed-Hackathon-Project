@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import ChatPage from './pages/ChatPage.jsx';
 import { ApiError, checkHealth, getCurrentUser } from './services/api.js';
 
 function BackendStatus() {
@@ -31,6 +32,7 @@ export default function App() {
   const [bootstrapError, setBootstrapError] = useState('');
   const [showHealth, setShowHealth] = useState(false);
   const [activeLesson, setActiveLesson] = useState(null);
+  const [showDashboard, setShowDashboard] = useState(false);
 
   const restoreSession = useCallback(async () => {
     setBootstrapError('');
@@ -47,10 +49,12 @@ export default function App() {
 
   return <>
     {showHealth ? <BackendStatus /> : user
-      ? activeLesson
-        ? <MissionHandoff lesson={activeLesson} onBack={() => setActiveLesson(null)} />
-        : <DashboardPage user={user} onLogout={() => { setUser(null); setActiveLesson(null); }} onOpenLesson={(id, lesson) => setActiveLesson(lesson ?? { id })} />
-      : <LoginPage onAuthenticated={(authenticatedUser) => { setUser(authenticatedUser); setBootstrapError(''); }} bootstrapError={bootstrapError} onRetryBootstrap={restoreSession} />}
+      ? Number(activeLesson?.id) === 3
+        ? <MissionHandoff lesson={activeLesson} onBack={() => { setActiveLesson(null); setShowDashboard(true); }} />
+        : showDashboard
+          ? <DashboardPage user={user} onLogout={() => { setUser(null); setActiveLesson(null); }} onOpenLesson={(id, lesson) => { setActiveLesson(lesson ?? { id }); setShowDashboard(false); }} />
+          : <ChatPage lessonId={Number(activeLesson?.id) || 1} user={user} onDashboard={() => { setActiveLesson(null); setShowDashboard(true); }} onLogout={() => { setUser(null); setActiveLesson(null); }} />
+      : <LoginPage onAuthenticated={(authenticatedUser) => { setUser(authenticatedUser); setActiveLesson(null); setShowDashboard(false); setBootstrapError(''); }} bootstrapError={bootstrapError} onRetryBootstrap={restoreSession} />}
     <button className="utility-link" type="button" onClick={() => setShowHealth((value) => !value)}>
       {showHealth ? 'العودة إلى سند' : 'فحص الخادم'}
     </button>

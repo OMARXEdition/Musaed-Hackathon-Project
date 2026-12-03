@@ -47,5 +47,9 @@ export const loginUser = (email, password) => request('/auth/login', { method: '
 export const logoutUser = () => request('/auth/logout', { method: 'POST' });
 export const getCurrentUser = () => request('/auth/me');
 export const getLessons = () => request('/lessons');
+export const getLesson = (id) => request(`/lessons/${encodeURIComponent(id)}`);
+export const sendChat = (lessonId, message, context = '') => request('/chat', {
+  method: 'POST', body: { lessonId, message, context },
+});
 export const getProgress = () => request('/progress');
 export const checkHealth = () => request('/health');

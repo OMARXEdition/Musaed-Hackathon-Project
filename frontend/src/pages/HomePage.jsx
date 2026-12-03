@@ -3,9 +3,52 @@ import { HOME_CONTENT } from '../data/homeContent.js';
 import { AudienceIllustration, BrandLogo } from '../components/AudienceIllustrations.jsx';
 import JourneyMap from '../components/JourneyMap.jsx';
 
+function JourneyTabIcon({ type }) {
+  if (type === 'kids') {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.3 7.2 17.9l.9-5.4L4.2 8.7l5.4-.8L12 3z"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (type === 'seniors') {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M12 21s-7-4.4-7-10.2C5 7.4 7.5 5 10.4 5c1.6 0 3 .8 3.6 2 .6-1.2 2-2 3.6-2C20.5 5 23 7.4 23 10.8 23 16.6 16 21 12 21z"
+          transform="translate(-2 0) scale(0.92)"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.9" />
+      <path
+        d="M15.5 8.5l-2.2 5.2-5.2 2.2 2.2-5.2 5.2-2.2z"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export default function HomePage() {
   const [lang, setLang] = useState('ar');
   const [selectedJourney, setSelectedJourney] = useState('adults');
+  const [largeReading, setLargeReading] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
 
   const copy = HOME_CONTENT[lang];
@@ -13,17 +56,25 @@ export default function HomePage() {
   const activeJourney =
     copy.journeys.items.find((item) => item.id === selectedJourney) || copy.journeys.items[1];
 
-  // Why: Briefly showcase the Sanad logo scaling from small to full size on first entry,
-  // then unmount the overlay so it never blocks user interaction.
+  // Why: Showcase the Sanad logo scaling from small to full size on entry, then unmount smoothly.
   useEffect(() => {
-    const timer = setTimeout(() => setShowIntro(false), 2200);
+    const timer = setTimeout(() => setShowIntro(false), 2000);
     return () => clearTimeout(timer);
   }, []);
 
-  // Why: Progressive scroll-reveal via IntersectionObserver so headings and cards
-  // animate into view smoothly as the user scrolls down.
+  // Why: Gentle scroll-reveal that reliably reveals elements as they enter (never leaves cards stuck invisible).
   useEffect(() => {
-    const elements = document.querySelectorAll('.reveal');
+    const elements = Array.from(document.querySelectorAll('.reveal'));
+    const revealVisible = () => {
+      const vh = window.innerHeight || 800;
+      elements.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= vh + 40) {
+          el.classList.add('is-visible');
+        }
+      });
+    };
+
     if (!('IntersectionObserver' in window)) {
       elements.forEach((el) => el.classList.add('is-visible'));
       return undefined;
@@ -38,80 +89,43 @@ export default function HomePage() {
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.02, rootMargin: '60px 0px 60px 0px' }
     );
 
     elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    revealVisible();
+    window.addEventListener('scroll', revealVisible, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', revealVisible);
+    };
   }, [lang]);
 
-  // Why: Sync document direction (RTL for Arabic, LTR for English) whenever the user toggles language.
+  // Why: Keep document direction synced (RTL Arabic / LTR English).
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = copy.dir;
   }, [lang, copy.dir]);
 
   return (
-    <div className="page-shell" dir={copy.dir}>
+    <div className={`page-shell ${largeReading ? 'is-large-reading' : ''}`} dir={copy.dir}>
       {showIntro && (
         <div className="intro-splash" aria-hidden="true">
           <div className="intro-splash-logo">
-            <BrandLogo size={110} />
+            <BrandLogo size={115} />
           </div>
         </div>
       )}
-      {/* Section 1 — Navigation */}
-      <header className="navbar">
-        <div className="container nav-inner">
-          <a href="#top" className="brand">
-            <BrandLogo size={46} />
-          </a>
-
-          <nav className="nav-links" aria-label="Primary">
-            <a href="#top">{copy.nav.home}</a>
-            <a href="#journeys">{copy.nav.explore}</a>
-            <a href="#why-us">{copy.nav.about}</a>
-          </nav>
-
-          <div className="nav-actions">
-            <button
-              type="button"
-              className="btn-lang"
-              onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
-            >
-              {copy.langLabel}
-            </button>
-
-            <a href="#journeys" className="btn btn-primary">
-              <span>{copy.nav.getStarted}</span>
-              <span className="cta-arrow" aria-hidden="true">{arrow}</span>
-            </a>
-          </div>
-        </div>
-      </header>
 
       <main id="top">
-        {/* Section 2 — Hero Section */}
+        {/* Section 2 — Calm, Spacious Hero */}
         <section className="hero">
           <div className="hero-grid-bg" aria-hidden="true" />
           <div className="hero-aura" aria-hidden="true" />
-          <div className="hero-orb hero-orb-1" aria-hidden="true" />
-          <div className="hero-orb hero-orb-2" aria-hidden="true" />
-          <svg className="hero-connectors" viewBox="0 0 1200 320" fill="none" aria-hidden="true">
-            <path d="M600 90 L180 260" stroke="#B5CBE8" strokeWidth="1.5" strokeDasharray="5 7" />
-            <path d="M600 90 L1020 260" stroke="#B5CBE8" strokeWidth="1.5" strokeDasharray="5 7" />
-            <path d="M600 90 L140 60" stroke="#B5CBE8" strokeWidth="1.2" strokeDasharray="4 6" />
-            <path d="M600 90 L1060 60" stroke="#B5CBE8" strokeWidth="1.2" strokeDasharray="4 6" />
-          </svg>
 
           <div className="container hero-inner">
-            <div className="hero-floating-top" aria-hidden="true">
-              <div className="mini-chip">{copy.hero.previewTopLeft}</div>
-              <div className="mini-chip">{copy.hero.previewTopRight}</div>
-            </div>
-
             <div className="hero-emblem" aria-hidden="true">
-              <BrandLogo size={76} />
+              <BrandLogo size={82} />
             </div>
 
             <span className="hero-badge">{copy.hero.badge}</span>
@@ -134,74 +148,64 @@ export default function HomePage() {
               </a>
             </div>
 
-            <p className="hero-trust">{copy.hero.trustNote}</p>
-
-            {/* Why: Interactive "Start Your Journey" direction bar lets visitors preview
-                their tailored first step right on the homepage. */}
-            <div className="journey-finder">
-              <div className="journey-finder-head">
-                <span className="finder-label">{copy.hero.journeyFinderTitle}</span>
-                <div className="finder-tabs" role="tablist" aria-label={copy.journeys.title}>
-                  {copy.journeys.items.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selectedJourney === item.id}
-                      className={`finder-tab ${selectedJourney === item.id ? 'is-active' : ''}`}
-                      onClick={() => setSelectedJourney(item.id)}
-                    >
-                      <span>{item.title}</span>
+            {/* Interactive Showcase Card — select age group to preview tailored journey */}
+            <div className="hero-focus-card reveal">
+              <div className="finder-tabs" role="tablist" aria-label={copy.journeys.title}>
+                {copy.journeys.items.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedJourney === item.id}
+                    className={`finder-tab ${selectedJourney === item.id ? 'is-active' : ''}`}
+                    onClick={() => setSelectedJourney(item.id)}
+                  >
+                    <span className="finder-tab-icon">
+                      <JourneyTabIcon type={item.id} />
+                    </span>
+                    <span className="finder-tab-text">
+                      <strong>{item.title}</strong>
                       <small>{item.age}</small>
-                    </button>
-                  ))}
-                </div>
+                    </span>
+                  </button>
+                ))}
               </div>
 
-              <div className="journey-finder-preview">
-                <div className="finder-preview-info">
+              <div key={activeJourney.id} className="focus-card-grid" role="tabpanel">
+                <div className="focus-visual-stage">
+                  <span className="focus-age-pill">{activeJourney.age}</span>
+                  <div className="focus-illustration-wrap">
+                    <AudienceIllustration type={activeJourney.id} />
+                  </div>
+                </div>
+
+                <div className="focus-details">
                   <span className="preview-tag">{activeJourney.paceLabel}</span>
                   <h3>{activeJourney.firstMission}</h3>
                   <p>{activeJourney.description}</p>
+
+                  <ul className="focus-highlights">
+                    {activeJourney.highlights.map((point) => (
+                      <li key={point}>
+                        <span className="focus-check" aria-hidden="true">✓</span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="focus-actions">
+                    <a href="#how-it-works" className="btn btn-soft">
+                      <span>{copy.journeys.cta}</span>
+                      <span className="cta-arrow" aria-hidden="true">{arrow}</span>
+                    </a>
+                  </div>
                 </div>
-                <a href="#journeys" className="btn btn-primary">
-                  <span>{copy.hero.journeyFinderCta}</span>
-                  <span className="cta-arrow" aria-hidden="true">{arrow}</span>
-                </a>
               </div>
-            </div>
-
-            {/* Layered guided-learning UI preview cards */}
-            <div className="hero-preview-row">
-              <article className="preview-card">
-                <div className="preview-card-top">
-                  <span className="preview-tag">{copy.hero.previewLeftStep}</span>
-                  <span className="preview-dot" />
-                </div>
-                <h3>{copy.hero.previewLeftTitle}</h3>
-                <p>{copy.hero.previewLeftText}</p>
-                <div className="progress-track">
-                  <div className="progress-fill" style={{ width: '68%' }} />
-                </div>
-              </article>
-
-              <article className="preview-card">
-                <div className="preview-card-top">
-                  <span className="preview-badge-success">{copy.hero.previewRightBadge}</span>
-                </div>
-                <h3>{copy.hero.previewRightTitle}</h3>
-                <p>{copy.hero.previewRightText}</p>
-                <div className="preview-bars" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </div>
-              </article>
             </div>
           </div>
         </section>
 
-        {/* Section 3 — Choose Your Learning Journey */}
+        {/* Section 3 — Choose Your Learning Journey (3 spacious, easy-to-read cards) */}
         <section id="journeys" className="section">
           <div className="container">
             <div className="section-head reveal">
@@ -210,21 +214,32 @@ export default function HomePage() {
               <p>{copy.journeys.subtitle}</p>
             </div>
 
-            <div className="cards-3 reveal">
-              {copy.journeys.items.map((item) => (
+            <div className="cards-3">
+              {copy.journeys.items.map((item, idx) => (
                 <article
                   key={item.id}
-                  className={`journey-card ${selectedJourney === item.id ? 'is-highlighted' : ''}`}
+                  className={`journey-card reveal reveal-delay-${idx + 1} ${selectedJourney === item.id ? 'is-highlighted' : ''}`}
                 >
                   <AudienceIllustration type={item.id} />
-                  <div className="journey-meta">{item.age}</div>
+                  <div className="journey-card-top">
+                    <span className="journey-meta">{item.age}</span>
+                    <span className="journey-pace-pill">{item.paceLabel}</span>
+                  </div>
                   <h3>{item.title}</h3>
                   <p>{item.description}</p>
-                  <ul className="journey-list">
-                    {item.highlights.map((h) => (
-                      <li key={h}>{h}</li>
-                    ))}
-                  </ul>
+
+                  <div className="journey-info-box">
+                    <div className="journey-mission-note">{item.firstMission}</div>
+                    <ul className="journey-highlights-list">
+                      {item.highlights.map((point) => (
+                        <li key={point}>
+                          <span className="focus-check" aria-hidden="true">✓</span>
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
                   <button
                     type="button"
                     className="btn btn-soft btn-full"
@@ -248,33 +263,14 @@ export default function HomePage() {
               <p>{copy.howItWorks.subtitle}</p>
             </div>
 
-            <JourneyMap howItWorks={copy.howItWorks} selectedJourney={selectedJourney} />
-          </div>
-        </section>
-
-        {/* Section 5 — Featured Learning Experiences */}
-        <section id="experiences" className="section">
-          <div className="container">
-            <div className="section-head reveal">
-              <span className="eyebrow">{copy.experiences.eyebrow}</span>
-              <h2>{copy.experiences.title}</h2>
-              <p>{copy.experiences.subtitle}</p>
-            </div>
-
-            <div className="experiences-grid reveal">
-              {copy.experiences.items.map((exp) => (
-                <article key={exp.title} className="exp-card">
-                  <span className="exp-tag">{exp.tag}</span>
-                  <h3>{exp.title}</h3>
-                  <p>{exp.description}</p>
-                </article>
-              ))}
+            <div className="reveal">
+              <JourneyMap howItWorks={copy.howItWorks} selectedJourney={selectedJourney} />
             </div>
           </div>
         </section>
 
-        {/* Section 6 — Why This Platform? */}
-        <section id="why-us" className="section section-tinted">
+        {/* Section 5 — Focused Outcomes & Promises (3 clean cards instead of 10) */}
+        <section id="why-us" className="section">
           <div className="container">
             <div className="section-head reveal">
               <span className="eyebrow">{copy.whyUs.eyebrow}</span>
@@ -282,21 +278,19 @@ export default function HomePage() {
               <p>{copy.whyUs.subtitle}</p>
             </div>
 
-            <div className="why-grid reveal">
-              {copy.whyUs.items.map((adv, idx) => (
-                <div key={adv.title} className="why-card">
+            <div className="cards-3">
+              {copy.whyUs.items.slice(0, 3).map((adv, idx) => (
+                <article key={adv.title} className={`calm-card reveal reveal-delay-${idx + 1}`}>
                   <span className="why-index">{idx + 1}</span>
-                  <div>
-                    <h3>{adv.title}</h3>
-                    <p>{adv.description}</p>
-                  </div>
-                </div>
+                  <h3>{adv.title}</h3>
+                  <p>{adv.description}</p>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Section 7 — Final CTA */}
+        {/* Section 6 — Final CTA */}
         <section className="section">
           <div className="container">
             <div className="final-cta reveal">
@@ -311,41 +305,18 @@ export default function HomePage() {
         </section>
       </main>
 
-      {/* Section 8 — Footer */}
+      {/* Minimal Footer */}
       <footer className="footer">
-        <div className="container footer-grid">
+        <div className="container footer-simple reveal">
           <div className="footer-brand">
-            <div className="brand">
-              <BrandLogo size={42} />
-            </div>
+            <BrandLogo size={38} />
             <p>{copy.footer.description}</p>
           </div>
-
-          <div>
-            <h4>{copy.footer.navTitle}</h4>
-            <ul>
-              <li><a href="#top">{copy.nav.home}</a></li>
-              <li><a href="#journeys">{copy.nav.explore}</a></li>
-              <li><a href="#why-us">{copy.nav.about}</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4>{copy.footer.journeysTitle}</h4>
-            <ul>
-              {copy.journeys.items.map((j) => (
-                <li key={j.id}><a href="#journeys">{j.title}</a></li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h4>{copy.footer.contactTitle}</h4>
-            <ul>
-              <li><a href={`mailto:${copy.footer.email}`}>{copy.footer.email}</a></li>
-              <li><a href="#top">GitHub</a></li>
-              <li><a href="#top">X / LinkedIn</a></li>
-            </ul>
+          <div className="footer-links-row">
+            <a href="#top">{copy.nav.home}</a>
+            <a href="#journeys">{copy.nav.explore}</a>
+            <a href="#how-it-works">{copy.howItWorks.eyebrow}</a>
+            <a href={`mailto:${copy.footer.email}`}>{copy.footer.email}</a>
           </div>
         </div>
         <div className="container footer-bottom">

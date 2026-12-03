@@ -40,7 +40,7 @@ export default function JourneyMap({ howItWorks, selectedJourney }) {
       </div>
 
       {activeStep && (
-        <div className="map-detail-card" role="tabpanel">
+        <div key={activeIndex} className="map-detail-card" role="tabpanel">
           <div className="map-detail-head">
             <span className="preview-tag">{activeStep.badge}</span>
             <span className="map-step-counter">
@@ -49,7 +49,27 @@ export default function JourneyMap({ howItWorks, selectedJourney }) {
           </div>
           <h3>{activeStep.title}</h3>
           <p>{activeStep.description}</p>
-          {activeStep.example && <div className="map-example-chip">{activeStep.example}</div>}
+          <div className="map-detail-footer">
+            {activeStep.example && <div className="map-example-chip">{activeStep.example}</div>}
+            <div className="map-step-nav">
+              <button
+                type="button"
+                className="btn-step-nav"
+                disabled={activeIndex === 0}
+                onClick={() => setActiveIndex((prev) => Math.max(0, prev - 1))}
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                className="btn-step-nav"
+                disabled={activeIndex === steps.length - 1}
+                onClick={() => setActiveIndex((prev) => Math.min(steps.length - 1, prev + 1))}
+              >
+                ›
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

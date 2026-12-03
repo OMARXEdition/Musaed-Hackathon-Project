@@ -131,30 +131,58 @@ Return 401 Unauthorized if the user is not authenticated.
 
 ## 4. Lessons
 
+The lesson read endpoints on `feature/lessons-sqlite` read the SQLite `lessons` table. The JSON catalog at `backend/data/lessons.json` remains the repeatable development seed source. No endpoint URL or response field has changed.
+
+### Local setup and Postman requests
+
+Run from `backend/` after installing the existing dependencies:
+
+```sh
+npm run db:migrate -- data/musaed.sqlite
+npm run db:seed -- data/musaed.sqlite
+npm start
+```
+
+Before running the development seed, set `MUSAED_SEED_PASSWORD` in your shell to a local test password of 12 to 72 UTF-8 bytes. The seed also creates a demo account and sample progress; use it only on a development database. Do not commit the password. Re-running the seed refreshes the lesson content without duplicating lessons.
+
+The server uses `DATABASE_PATH`, then `DB_PATH`, or defaults to `backend/data/musaed.sqlite`. If using a custom database path, pass that same path to both migration and seed commands. Run migration and seed before startup. Database files are local, ignored by Git, and must be populated separately on each deployment with persistent storage.
+
+With the default port `5000`, use these Postman requests:
+
+| Method | URL | Expected result |
+| --- | --- | --- |
+| GET | `http://localhost:5000/api/lessons` | `200` and three lesson summaries in ID order |
+| GET | `http://localhost:5000/api/lessons/1` | `200` and the AI introduction lesson |
+| GET | `http://localhost:5000/api/lessons/2` | `200` and the prompt-writing lesson |
+| GET | `http://localhost:5000/api/lessons/3` | `200` and the AI safety lesson |
+| GET | `http://localhost:5000/api/lessons/999` | `404` and an Arabic JSON error |
+
+Both lesson read endpoints are public: no authentication, request body, or custom headers are required. When `PORT` is configured, replace `5000` with that port. The frontend can use relative `/api/lessons` URLs through the existing Vite proxy.
+
 ### GET /api/lessons
 
-Return all available lessons.
+Return lesson summaries ordered by numeric `id` ascending. Each object contains only `id` (integer), `title`, `description`, and `type` (strings). Fixed seed IDs and types are `1` / `chat`, `2` / `prompt`, and `3` / `quiz`. An empty table returns `200` with `[]`.
 
-Response — 200 OK:
+Response ? 200 OK (current seeded content):
 
 ```json
 [
   {
     "id": 1,
     "title": "التعرف على الذكاء الاصطناعي",
-    "description": "تعلم كيف تطرح سؤالاً على الذكاء الاصطناعي",
+    "description": "تعلّم كيف تطرح سؤالًا على الذكاء الاصطناعي.",
     "type": "chat"
   },
   {
     "id": 2,
     "title": "كتابة الأوامر وتحسينها",
-    "description": "تعلم كيف تكتب تعليمات واضحة",
+    "description": "تعلّم كيف تكتب تعليمات واضحة وتحسّن الرد الذي تحصل عليه.",
     "type": "prompt"
   },
   {
     "id": 3,
     "title": "الاستخدام الآمن",
-    "description": "تعلم كيف تتحقق من إجابات الذكاء الاصطناعي",
+    "description": "تعلّم كيف تتحقق من إجابات الذكاء الاصطناعي وتحمي معلوماتك الخاصة.",
     "type": "quiz"
   }
 ]
@@ -162,24 +190,34 @@ Response — 200 OK:
 
 ### GET /api/lessons/:id
 
-Return details of a specific lesson.
+Return a single lesson object containing the same summary fields plus `objective`, `instructions`, `example`, and `hint` (all strings). Select only public fields; internal quiz answers must never be returned.
 
-Response — 200 OK:
+The expanded Arabic content is approximately 350 words per lesson. `instructions` is plain text with section labels, single newlines, and blank lines between sections. Preserve line breaks in the lesson page, for example with CSS `white-space: pre-wrap` on the text container. Display it as text with right-to-left direction. The other fields remain plain strings; there is no new `content` field or sections array.
+
+Response ? 200 OK for `/api/lessons/1` (current seeded content):
 
 ```json
 {
   "id": 1,
   "title": "التعرف على الذكاء الاصطناعي",
-  "description": "تعلم كيف تتواصل مع الذكاء الاصطناعي",
+  "description": "تعلّم كيف تطرح سؤالًا على الذكاء الاصطناعي.",
   "type": "chat",
-  "objective": "طرح سؤال واضح",
-  "instructions": "اطلب من الذكاء الاصطناعي شرح الرسالة",
-  "example": "لديك موعد يوم الأحد الساعة العاشرة صباحاً",
-  "hint": "اطلب شرح الرسالة بلغة بسيطة"
+  "objective": "تعرّف على دور الذكاء الاصطناعي في مساعدتك على فهم النصوص، وتدرّب على طرح سؤال واضح مع إرفاق الرسالة الأصلية، ثم راجع الإجابة للتأكد من أنها تحافظ على المعلومات المهمة.",
+  "instructions": "ما الذكاء الاصطناعي؟\nالذكاء الاصطناعي تقنية تستطيع مساعدتك في مهام مثل شرح رسالة، وتلخيص نص، واقتراح أفكار. عندما تكتب له طلبًا، فإنه يولّد إجابة اعتمادًا على ما تعلّمه والمعلومات التي تضعها في المحادثة. قد تكون الإجابة مفيدة، لكنها قد تحتوي على خطأ أو تفاصيل لم تذكرها. لذلك تعامل معه كمساعد، وراجع ما يكتبه.\n\nمتى نستفيد منه؟\nتخيّل أنك استلمت رسالة فيها موعد ولم تفهمها جيدًا. يمكنك أن تطلب شرح الكلمات الصعبة أو استخراج اليوم والساعة. كلما أوضحت ما تحتاج إليه، أصبح من الأسهل أن تحصل على إجابة مناسبة. لا يفترض المساعد أنه يعرف الرسالة الموجودة عندك، لذا أرفق النص الذي تريد فهمه بعد إزالة أي معلومات خاصة.\n\nالخطوة الأولى: اقرأ الرسالة\nاقرأ المثال وحدد المعلومات الأساسية: ما الحدث؟ وفي أي يوم؟ وفي أي ساعة؟ لا تحتاج إلى فهم كل كلمة قبل أن تسأل، لكن حاول أن تحدد الجزء الذي يسبب لك الحيرة.\n\nالخطوة الثانية: اكتب طلبًا واضحًا\nابدأ بفعل يصف ما تريده، مثل «اشرح» أو «لخّص». ثم أرفق الرسالة وحدد شكل الإجابة: «اشرح هذه الرسالة بلغة بسيطة في جملة واحدة، واذكر يوم الموعد وساعته: لديك موعد يوم الأحد الساعة العاشرة صباحًا». هذا أوضح من كتابة «لم أفهم» دون إرفاق الرسالة.\n\nالخطوة الثالثة: راجع الإجابة\nقارن الشرح بالرسالة الأصلية. هل بقي اليوم هو الأحد؟ وهل بقيت الساعة العاشرة صباحًا؟ إذا أضاف المساعد مكانًا أو تاريخًا غير موجود، اطلب منه الالتزام بالنص وعدم تخمين التفاصيل. وإذا بقيت كلمة غير واضحة، اسأل عنها مباشرة.\n\nجرّب بنفسك\nاكتب طلبك لشرح رسالة الموعد، ثم حسّنه إذا كانت الإجابة طويلة أو صعبة. يمكنك أن تقول: «استخدم كلمات أبسط». قبل إنهاء النشاط، تأكد أنك تستطيع ذكر اليوم والساعة بنفسك وشرح سبب أهمية إرفاق النص الأصلي.",
+  "example": "لديك موعد يوم الأحد الساعة العاشرة صباحًا.",
+  "hint": "استخدم هذه الصيغة: «اشرح [النص] بلغة بسيطة، وركّز على [المعلومة المطلوبة]، واكتب الإجابة في [الطول المناسب]». إذا لم تحصل على ما تحتاج إليه، وضّح الجزء الصعب في سؤال متابعة. لا تضف اسمك أو رقم هاتفك إلى التدريب، وراجع اليوم والساعة في النص الأصلي."
 }
 ```
 
-Return 404 if the lesson does not exist.
+Response ? 404 Not Found for an unknown lesson ID or an invalid ID representation, such as `invalid`, `01`, or `1.0`:
+
+```json
+{
+  "error": "الدرس غير موجود."
+}
+```
+
+Reading a lesson does not mark it completed. Lesson `3` details provide the safety lesson text; these read endpoints do not return quiz choices or an answer key. Completion remains the responsibility of the separately documented evaluation and progress endpoints.
 
 ## 5. AI Interaction
 

@@ -1,18 +1,21 @@
 const router = require('express').Router();
-const lessons = require('../data/lessons.json');
 
 router.get('/lessons', (req, res) => {
-  const summaries = lessons.map(({ id, title, description, type }) => ({
-    id,
-    title,
-    description,
-    type,
-  }));
+  const summaries = req.app.locals.db.prepare(
+    'SELECT id, title, description, type FROM lessons ORDER BY id'
+  ).all();
   res.json(summaries);
 });
 
 router.get('/lessons/:id', (req, res) => {
-  const lesson = lessons.find(({ id }) => String(id) === req.params.id);
+  const lessonId = Number(req.params.id);
+  if (!Number.isSafeInteger(lessonId) || String(lessonId) !== req.params.id) {
+    return res.status(404).json({ error: 'الدرس غير موجود.' });
+  }
+  const lesson = req.app.locals.db.prepare(`
+    SELECT id, title, description, type, objective, instructions, example, hint
+    FROM lessons WHERE id = ?
+  `).get(lessonId);
   if (!lesson) {
     return res.status(404).json({ error: 'الدرس غير موجود.' });
   }

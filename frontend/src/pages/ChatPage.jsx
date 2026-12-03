@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import logo from '../assets/sanad-logo.png';
 import ChatRobotMascot from '../components/ChatRobotMascot.jsx';
 import WelcomeTip from '../components/WelcomeTip.jsx';
-import { getDemoReply } from '../services/demoChat.js';
+import { sendChat } from '../services/api.js';
 import './ChatPage.css';
 
 const composerLabel = 'ماذا تريد أن تتعلّم اليوم؟';
@@ -32,9 +32,12 @@ export default function ChatPage() {
   const thread = useRef(null);
   const composer = useRef(null);
   const sending = useRef(false);
+  const requestController = useRef(null);
   const followThread = useRef(true);
   const isActive = turns.length > 0;
   const isSending = turns.some(turn => turn.status === 'sending');
+
+  useEffect(() => () => requestController.current?.abort(), []);
 
   useLayoutEffect(() => {
     const log = thread.current;
@@ -68,12 +71,15 @@ export default function ChatPage() {
 
   async function requestReply(index, message) {
     sending.current = true;
+    const controller = new AbortController();
+    requestController.current = controller;
 
     try {
-      const reply = await getDemoReply(message);
-      updateTurn(index, { status: 'answered', reply });
-    } catch {
-      updateTurn(index, { status: 'failed' });
+      const data = await sendChat(1, message, '', { signal: controller.signal });
+      if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('لم يصل رد من المساعد. حاول مرة أخرى.');
+      if (!controller.signal.aborted) updateTurn(index, { status: 'answered', reply: data.reply });
+    } catch (error) {
+      if (!controller.signal.aborted) updateTurn(index, { status: 'failed', error: error.message });
     } finally {
       sending.current = false;
     }
@@ -94,7 +100,7 @@ export default function ChatPage() {
     if (sending.current) return;
 
     if (event.detail === 0) composer.current.focus({ preventScroll: true });
-    updateTurn(index, { status: 'sending' });
+    updateTurn(index, { status: 'sending', error: '' });
     requestReply(index, message);
   }
 
@@ -108,7 +114,7 @@ export default function ChatPage() {
   }
 
   return (
-    <main className={isActive ? 'chat-shell chat-shell--active' : 'chat-shell'} ref={shell}>
+    <main className={isActive ? 'chat-shell chat-shell--active' : 'chat-shell'} ref={shell} lang="ar" dir="rtl">
       {!isActive && <ChatCircuits />}
       <header className="chat-masthead">
         <h1 className="chat-logo">
@@ -129,20 +135,20 @@ export default function ChatPage() {
           ref={thread}
           onScroll={event => { followThread.current = isNearBottom(event.currentTarget); }}
         >
-          {turns.map(({ message, status, reply }, index) => (
+          {turns.map(({ message, status, reply, error }, index) => (
             <div className="chat-turn" key={index}>
               <span className="visually-hidden">رسالتك</span>
               <p className="chat-message chat-message--user">{message}</p>
               {status === 'sending' && <p className="chat-status" role="status">سند يكتب…</p>}
               {status === 'answered' && (
                 <div className="chat-message chat-message--reply">
-                  <p className="chat-reply-label">رد تجريبي</p>
+                  <p className="chat-reply-label">رد سند</p>
                   <p>{reply}</p>
                 </div>
               )}
               {status === 'failed' && (
                 <div className="chat-status chat-error">
-                  <p role="alert">تعذّر إرسال الرسالة.</p>
+                  <p role="alert">{error || 'تعذّر إرسال الرسالة.'}</p>
                   <button
                     type="button"
                     disabled={isSending}
@@ -163,6 +169,7 @@ export default function ChatPage() {
           <textarea
             ref={composer}
             rows={1}
+            maxLength={4000}
             aria-label={composerLabel}
             placeholder={composerLabel}
             value={draft}
@@ -185,7 +192,7 @@ export default function ChatPage() {
             <span aria-hidden="true" />
           </button>
         </form>
-        <p className="chat-mode">وضع تجريبي</p>
+        <p className="chat-mode">قد يخطئ الذكاء الاصطناعي. تحقّق من المعلومات المهمة.</p>
       </div>
     </main>
   );

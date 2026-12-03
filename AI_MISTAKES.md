@@ -28,6 +28,21 @@ Read before each task. Record confirmed mistakes, root causes, fixes and concret
 - Prevention: Build, render new pages, and open the actual page through its navigation before claiming frontend integration works. Confirm the preview processes serve the intended checkout.
 
 ## Entry template
+### MISTAKE-005 — Tunnel origin blocked local login
+- Status: Fixed in local session middleware.
+- Cause: Setting FRONTEND_ORIGIN to the ngrok URL made the existing CSRF check reject localhost login requests with 403.
+- Fix: Accept the two exact Vite loopback origins in development alongside the configured origin. Production retains its configured-origin restriction and cross-site requests stay blocked.
+- Prevention: After enabling a tunnel, verify valid login and session restoration on both local and public origins; test untrusted origins and production behavior too.
+
+### MISTAKE-004 — Chat screen kept using demo replies after integration
+- Status: Fixed locally in the chat API connection work.
+- Affected file: `frontend/src/pages/ChatPage.jsx`.
+- Cause: The imported chat screen called `getDemoReply` instead of the existing backend API service.
+- Fix: Call `sendChat`, show backend errors and remove demo labels. Keep the Gemini key on the backend.
+- Prevention: Verify each visible chat screen sends a real API request and test distinct prompts through the backend. A working lesson chat does not verify a separate chat page.
+
+## Entry template
+## Entry template
 ### MISTAKE-XXX — Short description
 - Date:
 - Developer:

@@ -14,6 +14,12 @@ Read before each task. Record confirmed mistakes, root causes, fixes and concret
 - Prevention rule: Before implementation or status reporting, update and inspect `main`, compare all affected docs, and verify the merged code and behavior rather than relying on branch descriptions.
 - Verification / regression test: Review `git diff --check`, parse JSON examples in `API.md`, search the docs for conflicting terms, and run acceptance checks on updated `main` after each merge.
 
+### MISTAKE-002 — Gemini model returned 503
+- Status: Fixed for the tested prompts.
+- Cause: Gemini 3.1 Flash-Lite returned `503 UNAVAILABLE` for both sample prompts with the configured key.
+- Fix: Switched chat to Gemini 3.5 Flash-Lite, which answered both prompts with the same key.
+- Prevention: When diagnosing chat 503s, check the upstream status without logging prompts or credentials. Verify two distinct prompts through `POST /api/chat` when changing models.
+
 ## Entry template
 ### MISTAKE-XXX — Short description
 - Date:

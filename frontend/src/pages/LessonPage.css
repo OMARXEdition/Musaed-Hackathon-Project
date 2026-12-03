@@ -1,0 +1,16 @@
+.lesson-page { line-height: 1.9; overflow-wrap: anywhere; }
+.lesson-panel { margin-block: 20px; padding: clamp(16px, 4vw, 28px); border: 1px solid #b5cbe8; border-radius: 12px; background: #fff; }
+.lesson-panel h2 { margin-block: 0 12px; font-size: 21px; }
+.lesson-text { white-space: pre-wrap; }
+.lesson-panel blockquote { margin: 0 0 20px; padding: 16px; border-inline-start: 4px solid #547ead; background: #f5f8fc; }
+.lesson-panel summary { cursor: pointer; font-weight: 650; }
+.lesson-panel textarea { display: block; width: 100%; margin-block: 10px 16px; padding: 12px; border: 1px solid #b5cbe8; border-radius: 8px; resize: vertical; font: inherit; color: #294b72; background: #f5f8fc; }
+.lesson-panel textarea:focus-visible, .lesson-panel summary:focus-visible, .quiz-choice input:focus-visible { outline: 2px solid #547ead; outline-offset: 3px; }
+.lesson-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.lesson-note { font-size: 14px; color: #547ead; }
+.lesson-response { margin-top: 20px; padding: 16px; border-radius: 8px; background: #e1ebf7; }
+.lesson-panel fieldset { padding: 0; margin: 0 0 20px; border: 0; min-width: 0; }
+.quiz-choice { display: flex; align-items: baseline; gap: 12px; margin-top: 12px; padding: 14px; border: 1px solid #b5cbe8; border-radius: 8px; cursor: pointer; }
+.quiz-choice input { flex-shrink: 0; accent-color: #294b72; }
+button:disabled { cursor: default; opacity: .65; }
+@media (max-width: 520px) { .lesson-buttons > button { width: 100%; } .lesson-page h1 { font-size: 26px; } }

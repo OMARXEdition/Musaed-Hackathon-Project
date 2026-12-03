@@ -20,6 +20,13 @@ Read before each task. Record confirmed mistakes, root causes, fixes and concret
 - Fix: Switched chat to Gemini 3.5 Flash-Lite, which answered both prompts with the same key.
 - Prevention: When diagnosing chat 503s, check the upstream status without logging prompts or credentials. Verify two distinct prompts through `POST /api/chat` when changing models.
 
+### MISTAKE-003 — A successful build did not catch a missing JSX runtime import
+- Status: Fixed in the frontend integration work.
+- Affected files: `frontend/src/pages/LessonPage.jsx`, `frontend/src/pages/CompletionPage.jsx`.
+- Cause: This Vite setup compiles JSX to `React.createElement`; importing hooks without the `React` binding built successfully but left the lesson screen blank at runtime.
+- Fix: Import React in both pages and add a render test using the project's Vite transformation.
+- Prevention: Build, render new pages, and open the actual page through its navigation before claiming frontend integration works. Confirm the preview processes serve the intended checkout.
+
 ## Entry template
 ### MISTAKE-XXX — Short description
 - Date:

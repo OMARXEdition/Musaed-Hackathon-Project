@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import LessonPage from './pages/LessonPage.jsx';
+import CompletionPage from './pages/CompletionPage.jsx';
 import { ApiError, checkHealth, getCurrentUser } from './services/api.js';
 
 function BackendStatus() {
@@ -16,21 +18,19 @@ function BackendStatus() {
   </div></main>;
 }
 
-function MissionHandoff({ lesson, onBack }) {
-  return <main className="dashboard-page" lang="ar" dir="rtl"><section className="dashboard-content mission-handoff">
-    <p className="dashboard-kicker">{lesson?.title ?? 'المهمة التعليمية'}</p>
-    <h1>المهمة جاهزة للفتح</h1>
-    <p>ستظهر تجربة التعلّم التفاعلية عند دمج واجهة المهام.</p>
-    <button className="lesson-action" type="button" onClick={onBack}>العودة إلى لوحة التعلّم</button>
-  </section></main>;
-}
-
 export default function App() {
   const [user, setUser] = useState(null);
   const [sessionChecked, setSessionChecked] = useState(false);
   const [bootstrapError, setBootstrapError] = useState('');
-  const [showHealth, setShowHealth] = useState(false);
-  const [activeLesson, setActiveLesson] = useState(null);
+  const [route, setRoute] = useState(() => window.location.hash.slice(1) || 'dashboard');
+  const navigate = useCallback((destination) => { window.location.hash = destination; }, []);
+  useEffect(() => {
+    const update = () => { setRoute(window.location.hash.slice(1) || 'dashboard'); window.scrollTo(0, 0); };
+    const expire = () => { setUser(null); setBootstrapError('انتهت الجلسة. يرجى تسجيل الدخول مجددًا.'); navigate('login'); };
+    window.addEventListener('hashchange', update);
+    window.addEventListener('session-expired', expire);
+    return () => { window.removeEventListener('hashchange', update); window.removeEventListener('session-expired', expire); };
+  }, [navigate]);
 
   const restoreSession = useCallback(async () => {
     setBootstrapError('');
@@ -42,17 +42,23 @@ export default function App() {
   }, []);
 
   useEffect(() => { restoreSession(); }, [restoreSession]);
+  useEffect(() => {
+    const target = document.querySelector('main h1, main');
+    if (target) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
+  }, [route, user, sessionChecked]);
 
   if (!sessionChecked) return <main className="session-loading" lang="ar" dir="rtl" role="status">جارٍ التحقق من الجلسة…</main>;
 
+  const lessonMatch = /^lessons\/([1-3])$/.exec(route);
   return <>
-    {showHealth ? <BackendStatus /> : user
-      ? activeLesson
-        ? <MissionHandoff lesson={activeLesson} onBack={() => setActiveLesson(null)} />
-        : <DashboardPage user={user} onLogout={() => { setUser(null); setActiveLesson(null); }} onOpenLesson={(id, lesson) => setActiveLesson(lesson ?? { id })} />
-      : <LoginPage onAuthenticated={(authenticatedUser) => { setUser(authenticatedUser); setBootstrapError(''); }} bootstrapError={bootstrapError} onRetryBootstrap={restoreSession} />}
-    <button className="utility-link" type="button" onClick={() => setShowHealth((value) => !value)}>
-      {showHealth ? 'العودة إلى سند' : 'فحص الخادم'}
+    {route === 'health' ? <BackendStatus /> : user
+      ? lessonMatch
+        ? <LessonPage key={lessonMatch[1]} lessonId={lessonMatch[1]} navigate={navigate} />
+        : route === 'complete' ? <CompletionPage navigate={navigate} />
+          : <DashboardPage user={user} onLogout={() => { setUser(null); navigate('login'); }} onOpenLesson={id => navigate(`lessons/${id}`)} onOpenCompletion={() => navigate('complete')} />
+      : <LoginPage onAuthenticated={(authenticatedUser) => { setUser(authenticatedUser); setBootstrapError(''); if (!lessonMatch && route !== 'complete') navigate('dashboard'); }} bootstrapError={bootstrapError} onRetryBootstrap={restoreSession} />}
+    <button className="utility-link" type="button" onClick={() => navigate(route === 'health' ? 'dashboard' : 'health')}>
+      {route === 'health' ? 'العودة إلى سند' : 'فحص الخادم'}
     </button>
   </>;
 }

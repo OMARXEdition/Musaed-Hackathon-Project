@@ -1,4 +1,4 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+const API_BASE = (import.meta.env?.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
 export class ApiError extends Error {
   constructor(message, { status = 0, code = '', retryable = false } = {}) {
@@ -20,12 +20,16 @@ async function request(path, { method = 'GET', body, ...options } = {}) {
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       ...options,
     });
-  } catch {
+  } catch (error) {
+    if (error.name === 'AbortError') throw error;
     throw new ApiError('تعذّر الاتصال بالخادم. تحقّق من اتصالك ثم أعد المحاولة.', { retryable: true });
   }
 
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
+    if (response.status === 401 && !path.startsWith('/auth/') && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('session-expired'));
+    }
     const fallback = response.status === 404 || response.status >= 500
       ? 'الخادم غير متاح حالياً، يرجى المحاولة لاحقاً.'
       : response.status === 401
@@ -49,3 +53,13 @@ export const getCurrentUser = () => request('/auth/me');
 export const getLessons = () => request('/lessons');
 export const getProgress = () => request('/progress');
 export const checkHealth = () => request('/health');
+export const getLesson = (id, options) => request(`/lessons/${encodeURIComponent(id)}`, options);
+export const sendChat = (lessonId, message, context, options) => request('/chat', { ...options, method: 'POST', body: { lessonId, message, context } });
+export const evaluatePrompt = async (lessonId, prompt, context, options) => {
+  try { return await request('/evaluate', { ...options, method: 'POST', body: { lessonId, prompt, context } }); }
+  catch (error) {
+    if (error.status === 404) throw new ApiError('خدمة تقييم هذا الدرس غير متاحة حاليًا. يمكنك متابعة التدريب والعودة للتقييم لاحقًا. لم يتم تسجيل إكمال الدرس.', { status: 404, retryable: true });
+    throw error;
+  }
+};
+export const completeSafetyQuiz = (answerId, options) => request('/progress/complete', { ...options, method: 'POST', body: { lessonId: 3, answerId } });

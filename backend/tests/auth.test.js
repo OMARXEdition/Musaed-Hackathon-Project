@@ -38,7 +38,7 @@ test('SQLite cookie sessions survive restart, rotate at login, expire and revoke
         this.once('listening', () => process.send(this.address().port));
         return listen.apply(this, args);
       };
-      require('./server');`;
+      require('./server').createApp().listen(0);`;
     child = spawn(process.execPath, ['-e', bootstrap], {
       cwd, stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
       env: { ...process.env, PORT: '0', DB_PATH: dbPath, SESSION_SECRET: secret,
@@ -69,7 +69,7 @@ test('SQLite cookie sessions survive restart, rotate at login, expire and revoke
   const first = cookieOf(registered);
   const row = db.prepare('SELECT * FROM users').get();
   assert.ok(await bcrypt.compare(account.password, row.password_hash));
-  const user = { id: row.id, email: 'test@example.com' };
+  const user = { id: String(row.id), email: 'test@example.com' };
   assert.deepEqual(await registered.json(), { message: 'تم إنشاء الحساب بنجاح', user });
   assert.deepEqual(await (await request('/me', undefined, first)).json(), user);
   assert.equal((await request('/register', { ...account, email: user.email })).status, 409);

@@ -1,0 +1,28 @@
+.dashboard-page { min-height: 100vh; min-height: 100svh; background: #f5f8fc; color: #294b72; }
+.dashboard-header { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 14px clamp(20px, 5vw, 64px); border-bottom: 1px solid #b5cbe8; background: #fff; }
+.brand-mark { color: #294b72; font-size: 24px; font-weight: 750; text-decoration: none; }
+.dashboard-user { display: flex; align-items: center; gap: 16px; color: #547ead; font-size: 14px; }
+.outline-button, .lesson-action { min-height: 42px; padding: 0 16px; border: 1px solid #294b72; border-radius: 8px; color: #294b72; background: #fff; font-weight: 650; }
+.outline-button:hover { background: #e1ebf7; }
+.dashboard-content { width: min(100% - 36px, 760px); margin: 50px auto 80px; }
+.dashboard-kicker { margin: 0 0 8px; color: #547ead; font-size: 14px; font-weight: 650; }
+.dashboard-content h1 { margin: 0; font-size: clamp(28px, 5vw, 38px); line-height: 1.4; }
+.dashboard-intro { margin: 8px 0 26px; color: #547ead; }
+.progress-card { padding: 20px; border: 1px solid #b5cbe8; border-radius: 12px; background: #fff; }
+.progress-heading { display: flex; justify-content: space-between; font-size: 16px; }
+.progress-track { height: 10px; margin: 14px 0 8px; overflow: hidden; border-radius: 8px; background: #e1ebf7; }
+.progress-track span { display: block; height: 100%; border-radius: inherit; background: #547ead; transition: width .25s ease; }
+.progress-card p { margin: 0; color: #547ead; font-size: 13px; }
+.lesson-list { display: grid; gap: 12px; margin-top: 20px; }
+.lesson-card { display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 14px; padding: 16px; border: 1px solid #b5cbe8; border-radius: 12px; background: #fff; }
+.lesson-number { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 10px; color: #294b72; background: #e1ebf7; font-weight: 700; }
+.lesson-copy h2 { margin: 0; font-size: 16px; }
+.lesson-copy p { margin: 4px 0; color: #547ead; font-size: 13px; }
+.lesson-status { color: #547ead; font-size: 12px; }
+.lesson-action { color: #fff; background: #294b72; }
+.lesson-action:hover { background: #203e60; }
+.dashboard-message { padding: 18px; color: #547ead; text-align: center; }
+.dashboard-error { color: #a2363c; }
+.text-button { padding: 6px 10px; border: 0; color: #294b72; background: transparent; font-weight: 650; text-decoration: underline; }
+@media (max-width: 520px) { .dashboard-header { align-items: flex-start; } .dashboard-user { flex-direction: column; align-items: flex-end; gap: 8px; font-size: 12px; } .dashboard-content { margin-top: 32px; } .lesson-card { grid-template-columns: 38px 1fr; } .lesson-action { grid-column: 2; justify-self: start; } }
+@media (prefers-reduced-motion: reduce) { .progress-track span { transition: none; } }

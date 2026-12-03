@@ -5,3 +5,9 @@ dist/
 !.env.example
 *.log
 .DS_Store
+/backend/data/*.db
+/backend/data/*.db-*
+/backend/data/*.sqlite
+/backend/data/*.sqlite-*
+/backend/data/*.sqlite3
+/backend/data/*.sqlite3-*

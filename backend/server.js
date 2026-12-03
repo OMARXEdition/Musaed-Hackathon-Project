@@ -5,5 +5,6 @@ const app = express();
 app.use(cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', require('./routes/health'));
+app.use('/api', require('./routes/lessons'));
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Backend running on port ${PORT}`));

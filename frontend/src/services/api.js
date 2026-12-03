@@ -52,6 +52,7 @@ export const logoutUser = () => request('/auth/logout', { method: 'POST' });
 export const getCurrentUser = () => request('/auth/me');
 export const getLessons = () => request('/lessons');
 export const getProgress = () => request('/progress');
+export const getAdminDashboard = () => request('/admin/dashboard');
 export const checkHealth = () => request('/health');
 export const getLesson = (id, options) => request(`/lessons/${encodeURIComponent(id)}`, options);
 export const sendChat = (lessonId, message, context, options) => request('/chat', { ...options, method: 'POST', body: { lessonId, message, context } });

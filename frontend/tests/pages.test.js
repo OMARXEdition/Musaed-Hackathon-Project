@@ -9,6 +9,15 @@ test('new pages render with the project JSX runtime before their API requests fi
   try {
     const { default: LessonPage } = await server.ssrLoadModule('/src/pages/LessonPage.jsx');
     const { default: CompletionPage } = await server.ssrLoadModule('/src/pages/CompletionPage.jsx');
+    const { default: HomePage } = await server.ssrLoadModule('/src/pages/HomePage.jsx');
+    const { default: AppHeader } = await server.ssrLoadModule('/src/components/AppHeader.jsx');
+    const homeMarkup = renderToString(React.createElement(HomePage));
+    assert.match(homeMarkup, /تعلّم بذكاء/);
+    assert.match(homeMarkup, /href="#dashboard"/);
+    const headerMarkup = renderToString(React.createElement(AppHeader, { route: 'home', onLogout() {} }));
+    assert.match(headerMarkup, /href="#home" aria-current="page"/);
+    assert.match(headerMarkup, /href="#dashboard"/);
+    assert.match(headerMarkup, /href="#chat"/);
     assert.match(renderToString(React.createElement(LessonPage, { lessonId: '3', navigate() {} })), /جارٍ تحميل الدرس/);
     assert.match(renderToString(React.createElement(CompletionPage, { navigate() {} })), /جارٍ التحقق من تقدّمك/);
   } finally { await server.close(); }

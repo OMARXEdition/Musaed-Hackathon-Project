@@ -1,0 +1,15 @@
+.app-header { position: relative; z-index: 20; display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding: 14px max(20px, calc((100% - 1160px) / 2)); border-bottom: 1px solid #b5cbe8; background: #fff; color: #294b72; }
+.app-header a { text-decoration: none; color: inherit; }
+.app-header .app-brand { font-size: 24px; font-weight: 800; }
+.app-header .app-brand img { display: block; width: 96px; height: auto; }
+.app-header nav { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.app-header nav a, .app-header button { padding: 10px 12px; border-radius: 8px; font: inherit; }
+.app-header nav a[aria-current="page"] { background: #e1ebf7; font-weight: 700; }
+.app-header button { color: #294b72; background: #fff; border: 1px solid #b5cbe8; }
+.app-header p { flex-basis: 100%; margin: 0; }
+@media (max-width: 520px) {
+  .app-header { gap: 8px; padding: 12px 16px; }
+  .app-header nav { order: 3; flex-basis: 100%; }
+  .app-header nav a { flex: 1; text-align: center; padding: 10px 6px; font-size: 14px; }
+  .app-header button { margin-inline-start: auto; }
+}

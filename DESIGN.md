@@ -1,7 +1,7 @@
 # Design Guidelines
 
 ## Vision
-A friendly, gamified AI learning platform for people of all ages.
+سند (Sanad) is an Arabic-first, friendly AI learning platform for people of all ages. Arabic is the default interface language; pages set `lang="ar"` and use right-to-left direction. Keep email addresses and other inherently left-to-right values explicitly LTR.
 
 ## Visual identity — Soft Blue
 - Main background: `#F5F8FC`
@@ -22,10 +22,12 @@ A friendly, gamified AI learning platform for people of all ages.
 Homepage, onboarding, level selection, interactive tutorial, challenge, completion.
 
 ### Login and onboarding (MVP)
-- Center the login form horizontally and vertically on a full-screen `#F5F8FC` background. Use one responsive, restrained form card with comfortable spacing.
-- Keep the form to username, email, and password with a password visibility toggle. Show field validation errors only after that field is touched or the form is submitted.
-- Use the approved blue palette, simple labels, subtle borders, and visible keyboard focus.
-- Mark form submission as a demo until the backend team agrees on an authentication contract. Preserve the starter backend health check through a discreet local utility control.
+- Center the registration form horizontally and vertically on a full-screen `#F5F8FC` background. Use a responsive, restrained form card with comfortable spacing and clear Arabic typography.
+- Use progressive registration: show email first; after a valid email and pressing Enter or “التالي”, reveal the username and focus it; after a valid username and the same action, reveal the password and focus it. Keep revealed fields visible and editable. Offer an email/password login view for existing accounts.
+- Provide a password visibility toggle. Display validation only after a field is touched or an attempt is made. Keep email entry explicitly LTR within the RTL interface.
+- Keep username as local onboarding data only. The agreed registration API accepts email and password, so do not persist username or change the API contract without team approval.
+- Mark form submission as a demo until authentication integration is ready. Preserve the starter backend health check through a discreet local utility control.
+- When fields are revealed, keep the form centered and responsive. The mascot's movement boundary must recalculate around the expanded form so it remains clear of the form and interactive controls.
 
 ### Robot mascot
 - Use an original 32 × 32 SVG pixel grid scaled to approximately 96 px tall. Match the reference with a rounded, stepped head, compact body, dark outlines, subtle block-shaded blues, and expressive cyan-like terminal eyes made from the approved light blues.
@@ -37,6 +39,11 @@ Homepage, onboarding, level selection, interactive tutorial, challenge, completi
 ### Visual restraint
 - Avoid excessive gradients, glows, decorative sparkles, and promotional slogans.
 - Prefer simple layouts and purposeful decoration that supports the learning experience.
+
+## Brand and Arabic interface
+- Use the name سند (Sanad) in the interface. Write all user-facing interface text in clear, accessible Arabic and keep the document language and direction set to Arabic/RTL.
+- Preserve the approved Soft Blue palette: main background `#F5F8FC`, secondary background `#E1EBF7`, borders and accents `#B5CBE8`, secondary interactive elements `#547EAD`, and primary buttons/headings `#294B72`.
+- Keep visual styling clean and minimal, with readable typography, accessible contrast, subtle borders, visible keyboard focus, comfortable spacing, and responsive mobile/desktop layouts.
 
 ## Gamification
 Levels, progress bars, experience points and achievement badges, where feasible within MVP scope.

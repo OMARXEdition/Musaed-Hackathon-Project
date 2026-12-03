@@ -5,8 +5,9 @@ const path = require('node:path');
 const { openAuthDatabase } = require('./services/auth');
 const { createAuthRouter } = require('./routes/auth');
 
-function createApp({ dbPath = process.env.DATABASE_PATH || path.join(__dirname, 'data/musaed.sqlite') } = {}) {
+function createApp({ dbPath = process.env.DATABASE_PATH || process.env.DB_PATH || path.join(__dirname, 'data/musaed.sqlite') } = {}) {
   const app = express();
+  if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY);
   const frontendOrigin = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
   const db = openAuthDatabase(dbPath);
   app.locals.db = db;

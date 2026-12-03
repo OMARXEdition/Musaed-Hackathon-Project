@@ -1,75 +1,116 @@
-const router = require('express').Router;
-const auth = require('../services/auth');
-
-const cookieName = 'musaed_session';
-const responseUser = (user) => ({ id: String(user.id), email: user.email });
-function readCookie(req) {
-  const raw = req.headers.cookie || '';
-  const entry = raw.split(';').map((part) => part.trim()).find((part) => part.startsWith(`${cookieName}=`));
-  return entry ? entry.slice(cookieName.length + 1) : null;
-}
-
-function cookieOptions() {
-  return { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production',
-    path: '/', maxAge: auth.sessionLifetimeMs };
-}
-
-function requireAuth(db) {
-  return (req, res, next) => {
-    const user = auth.sessionUser(db, readCookie(req));
-    if (!user) return res.status(401).json({ error: 'يرجى تسجيل الدخول.' });
-    req.user = user;
-    next();
-  };
-}
+const express = require('express');
+const session = require('express-session');
+const bcrypt = require('bcryptjs');
+const { promisify } = require('node:util');
+const SqliteSessionStore = require('../services/sqliteSessionStore');
 
 function createAuthRouter(db, frontendOrigin) {
-  const route = router();
-  route.use((req, res, next) => {
+  const router = express.Router();
+  const cookieName = 'musaed.sid';
+  const cookie = { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/' };
+  let sessions;
+
+  router.use((req, res, next) => {
+    res.set('Cache-Control', 'no-store');
     const origin = req.get('origin');
-    if (req.method !== 'GET' && origin && origin !== frontendOrigin &&
-        origin !== `${req.protocol}://${req.get('host')}`) {
-      return res.status(403).json({ error: 'مصدر الطلب غير مسموح.' });
-    }
+    if (req.method === 'POST' && (
+      req.get('sec-fetch-site') === 'cross-site' ||
+      (origin && origin !== frontendOrigin && origin !== req.protocol + '://' + req.get('host'))
+    )) return res.status(403).json({ error: 'هذا الطلب غير مسموح.' });
     next();
   });
-  route.post('/register', (req, res) => {
-    const email = auth.normalizeEmail(req.body?.email);
-    const password = req.body?.password;
-    if (!email || !auth.validPassword(password)) {
-      return res.status(400).json({ error: 'يرجى إدخال بريد إلكتروني صحيح وكلمة مرور من 8 إلى 72 حرفًا.' });
+
+  router.use(express.json({ limit: '8kb' }));
+  router.use((req, res, next) => {
+    if (!sessions) {
+      if (!process.env.SESSION_SECRET) return res.status(503).json({ error: 'خدمة الحسابات غير متاحة الآن.' });
+      sessions = session({
+        name: cookieName, secret: process.env.SESSION_SECRET, store: new SqliteSessionStore(db),
+        resave: false, saveUninitialized: false, cookie: { ...cookie, maxAge: 7 * 86400000 },
+      });
     }
+    sessions(req, res, next);
+  });
+
+  const attempts = new Map();
+  const windowMs = 15 * 60000;
+  setInterval(() => {
+    for (const [ip, entry] of attempts) if (entry.until <= Date.now()) attempts.delete(ip);
+  }, windowMs).unref();
+
+  function validate(req, res, next) {
+    const ip = req.ip;
+    let entry = attempts.get(ip);
+    if (!entry || entry.until <= Date.now()) {
+      entry = { count: 0, until: Date.now() + windowMs };
+      attempts.set(ip, entry);
+    }
+    if (++entry.count > 30) return res.status(429).json({ error: 'محاولات كثيرة. حاول لاحقًا.' });
+    const { email, password } = req.body || {};
+    if (typeof email !== 'string' || email.length > 254 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+        typeof password !== 'string' || !password ||
+        Object.keys(req.body).some(key => key !== 'email' && key !== 'password')) {
+      return res.status(400).json({ error: 'أدخل بريدًا إلكترونيًا صالحًا وكلمة مرور.' });
+    }
+    req.body.email = email.trim().toLowerCase();
+    next();
+  }
+
+  async function signIn(req, id) {
+    await promisify(req.session.regenerate).call(req.session);
+    req.session.userId = id;
+    await promisify(req.session.save).call(req.session);
+  }
+
+  router.post('/register', validate, async (req, res) => {
+    const { email, password } = req.body;
+    if (password.length < 8 || bcrypt.truncates(password)) {
+      return res.status(400).json({ error: 'يجب أن تتكون كلمة المرور من ٨ أحرف على الأقل وألا تتجاوز ٧٢ بايت.' });
+    }
+    const hash = await bcrypt.hash(password, 10);
+    let id;
     try {
-      const user = auth.register(db, email, password);
-      const token = auth.newSession(db, user.id);
-      res.cookie(cookieName, token, cookieOptions());
-      return res.status(201).json({ message: 'تم إنشاء الحساب بنجاح', user: responseUser(user) });
-    } catch (error) {
-      if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
-        return res.status(409).json({ error: 'البريد الإلكتروني مسجل بالفعل.' });
-      }
-      return res.status(500).json({ error: 'تعذر إنشاء الحساب الآن.' });
+      id = db.prepare('INSERT INTO users (email, password_hash) VALUES (?, ?)').run(email, hash).lastInsertRowid;
+    } catch (err) {
+      if (err.code === 'SQLITE_CONSTRAINT_UNIQUE') return res.status(409).json({ error: 'البريد الإلكتروني مسجل مسبقًا.' });
+      throw err;
     }
+    await signIn(req, id);
+    res.status(201).json({ message: 'تم إنشاء الحساب بنجاح', user: { id: String(id), email } });
   });
-  route.post('/login', (req, res) => {
-    const email = auth.normalizeEmail(req.body?.email);
-    const password = req.body?.password;
-    if (!email || typeof password !== 'string') {
-      return res.status(400).json({ error: 'يرجى إدخال البريد الإلكتروني وكلمة المرور.' });
+
+  router.post('/login', validate, async (req, res) => {
+    const { email, password } = req.body;
+    const user = db.prepare('SELECT id, password_hash FROM users WHERE email = ?').get(email);
+    if (!user || bcrypt.truncates(password) || !await bcrypt.compare(password, user.password_hash)) {
+      return res.status(401).json({ error: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' });
     }
-    const user = auth.login(db, email, password);
-    if (!user) return res.status(401).json({ error: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' });
-    const token = auth.newSession(db, user.id);
-    res.cookie(cookieName, token, cookieOptions());
-    return res.json({ message: 'تم تسجيل الدخول بنجاح', user: responseUser(user) });
+    await signIn(req, user.id);
+    res.json({ message: 'تم تسجيل الدخول بنجاح', user: { id: String(user.id), email } });
   });
-  route.post('/logout', (req, res) => {
-    auth.deleteSession(db, readCookie(req));
-    res.clearCookie(cookieName, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/' });
-    return res.json({ message: 'تم تسجيل الخروج بنجاح' });
+
+  router.get('/me', (req, res) => {
+    const user = req.session.userId && db.prepare('SELECT id, email FROM users WHERE id = ?').get(req.session.userId);
+    if (!user) return res.status(401).json({ error: 'يرجى تسجيل الدخول.' });
+    res.json({ id: String(user.id), email: user.email });
   });
-  route.get('/me', requireAuth(db), (req, res) => res.json(responseUser(req.user)));
-  return route;
+
+  router.post('/logout', async (req, res) => {
+    await promisify(req.session.destroy).call(req.session);
+    res.clearCookie(cookieName, cookie);
+    res.json({ message: 'تم تسجيل الخروج بنجاح' });
+  });
+
+  router.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') {
+      return res.status(400).json({ error: 'بيانات الطلب غير صالحة.' });
+    }
+    res.status(500).json({ error: 'تعذر إكمال طلب الحساب.' });
+  });
+
+  return router;
 }
 
-module.exports = { createAuthRouter, requireAuth };
+module.exports = { createAuthRouter };

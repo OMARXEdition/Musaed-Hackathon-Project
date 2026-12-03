@@ -1,7 +1,12 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const path = require('node:path');
+const Database = require('better-sqlite3');
 const app = express();
+const dbPath = process.env.DATABASE_PATH || process.env.DB_PATH || path.join(__dirname, 'data/musaed.sqlite');
+app.locals.db = new Database(dbPath, { fileMustExist: true });
+app.locals.db.pragma('foreign_keys = ON');
 app.use(cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', require('./routes/health'));

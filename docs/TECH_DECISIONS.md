@@ -51,3 +51,11 @@ This document records the tools and libraries chosen for the Musaed backend, alo
   - **Bounded & Backend-Owned Scoring:** `evaluatePrompt` clamps AI scores to `[0, 100]` and enforces the passing threshold (`>= 60`) on the server so neither the LLM nor the frontend can spoof completion.
   - **Idempotent Progress Write:** On pass, `aiController.handleEvaluate` writes to `user_progress` using `ON CONFLICT(user_id, lesson_id) DO UPDATE` with `req.user.id` from the session, preventing duplicate records.
   - **Graceful Provider Failure Handling:** Missing keys, provider HTTP errors, invalid JSON, and `15s` timeouts return clean Arabic `503` `{ error }` responses without exposing stack traces or secrets.
+
+## 8. Frontend Homepage & Soft Blue Visual System (`frontend/src/`)
+- **Choice:** Pure CSS custom properties anchored strictly to the **Soft Blue** palette (`#F5F8FC`, `#E1EBF7`, `#B5CBE8`, `#547EAD`, `#294B72`) with bilingual `AR (RTL) / EN (LTR)` switching in `HomePage.jsx` + `homeContent.js`.
+- **Why we chose it:**
+  - **Visual Consistency & Trust:** Soft Blue communicates clarity, calm focus, and accessibility across Kids, Teens/Adults, and Seniors without generic purple AI gradients or heavy glassmorphism.
+  - **Zero Extra Dependencies:** Built with standard React + Vite + CSS (no Tailwind/UI framework bloat), keeping the MVP lightweight and fast to customize.
+  - **Outcome-Oriented UX:** Dotted-grid hero, SVG connector lines, an interactive "Start Your Journey" track finder (`HomePage.jsx`), and an interactive stepping-stone `JourneyMap.jsx` make navigation intuitive for kids and seniors alike. Login remains on its own dedicated page.
+  - **Typography & Depth:** Uses `IBM Plex Sans Arabic` paired with `Plus Jakarta Sans`, subtle Soft Blue frosted-glass cards (`backdrop-filter: blur`), ambient orbs, entry logo scale reveal, `IntersectionObserver` scroll-reveal animations, and `prefers-reduced-motion` support.

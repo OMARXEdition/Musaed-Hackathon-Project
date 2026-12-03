@@ -1,0 +1,17 @@
+.mascot-anchor { position: fixed; inset: 0 auto auto 0; z-index: 0; width: 72px; height: 96px; pointer-events: none; will-change: transform; }
+.mascot-art { display: block; width: 72px; height: 96px; object-fit: contain; user-select: none; pointer-events: none; }
+.is-walking .mascot-art { animation: robot-walk .34s ease-in-out infinite alternate; }
+.is-resting .mascot-art { animation: robot-rest 2.8s ease-in-out infinite; }
+.is-peeking.peek-paused .mascot-art { animation: robot-peek .72s ease-in-out 2 alternate; }
+.robot-eye-mask { position: absolute; top: 41.4%; width: 7px; height: 13px; display: grid; place-items: center; overflow: hidden; border-radius: 45%; background: #202e64; }
+.robot-eye-mask-left { left: 42.5%; transform: translate(-50%, -50%); }
+.robot-eye-mask-right { left: 69.9%; transform: translate(-50%, -50%); }
+.robot-eye { display: block; width: 3.5px; height: 9.8px; border-radius: 45%; background: #55f2f2; transform: translate(var(--eye-x, 0), var(--eye-y, 0)); transition: transform .14s ease-out; }
+.covers-eyes .robot-eye { opacity: .15; }
+.is-celebrating .mascot-art { animation: robot-cheer .28s ease-in-out 3 alternate; }
+@keyframes robot-walk { from { transform: translateY(-1px) rotate(-1deg); } to { transform: translateY(2px) rotate(1deg); } }
+@keyframes robot-rest { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes robot-peek { from { transform: translateX(-2px); } to { transform: translateX(3px); } }
+@keyframes robot-cheer { from { transform: translateY(1px) rotate(-2deg); } to { transform: translateY(-4px) rotate(2deg); } }
+@media (max-width: 760px) { .mascot-anchor { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .mascot-anchor { will-change: auto; } .mascot-art, .is-walking .mascot-art, .is-resting .mascot-art, .is-peeking.peek-paused .mascot-art, .is-celebrating .mascot-art { animation: none !important; } .robot-eye { transition: none; } }

@@ -1,34 +1,89 @@
-# AI Learning Platform
-A gamified beginner-friendly AI tutorial for people of all ages. Hackathon starter: React + Vite frontend and Node.js + Express backend.
+<p align="center">
+  <img src="frontend/src/assets/sanad-logo.png" alt="Sanad logo" width="300">
+</p>
 
-## Setup
-Use Node.js 22.12+ (or a compatible newer LTS) and npm. Open two terminals from the repository root.
+# Sanad | سند
 
-Terminal 1:
-```sh
-cd backend
-npm install
-npm run dev
+Sanad is an Arabic learning app that helps beginners understand and use AI. Learners can create an account, talk with an AI assistant, work through three short lessons, and track their progress.
+
+## What is in the app
+
+- An animated introduction and a guided path into the app.
+- Email and password registration and login with an HTTP-only session cookie.
+- An AI chatbot powered by the Google Gemini API.
+- Three lessons covering AI basics, writing prompts, and AI safety.
+- Saved lesson progress and a completion screen.
+- An admin dashboard for authorized accounts.
+
+The safety quiz can save completion for lesson 3. Evaluation and automatic completion for lessons 1 and 2 are still being integrated; the frontend shows an unavailable message when that endpoint is absent.
+
+## Technology
+
+| Area | Tools |
+| --- | --- |
+| Frontend | React, Vite, JavaScript, CSS, Three.js |
+| Backend | Node.js, Express, REST API |
+| Data and sessions | SQLite, `better-sqlite3`, `express-session` |
+| Passwords | `bcryptjs` |
+| AI | Google Gemini API, called from the backend |
+
+Firebase deployment is planned but has not been configured in this repository.
+
+## Run locally
+
+Use Node.js **22.12 or newer** and npm. Run these commands in PowerShell from the repository root.
+
+1. Install dependencies:
+
+   ```powershell
+   npm --prefix backend install
+   npm --prefix frontend install
+   ```
+
+2. Copy `backend/.env.example` to `backend/.env`. Set a random, stable `SESSION_SECRET` in that file so account sessions work. Set `GEMINI_API_KEY` to enable AI chat. Keep `.env` and API keys out of Git.
+
+   ```powershell
+   Copy-Item backend/.env.example backend/.env
+   ```
+
+3. Seed the three lessons in the local database. This development seed also creates a demo account; choose a test password of 12–72 UTF-8 bytes. Run it only against a development database.
+
+   ```powershell
+   Set-Location backend
+   node scripts/database.js migrate data/musaed.sqlite
+   $env:MUSAED_SEED_PASSWORD = 'choose-a-test-password'
+   node scripts/database.js seed data/musaed.sqlite
+   Remove-Item Env:MUSAED_SEED_PASSWORD
+   ```
+
+4. Start the backend in that terminal:
+
+   ```powershell
+   npm run dev
+   ```
+
+5. Open a second terminal at the repository root and start the frontend:
+
+   ```powershell
+   npm --prefix frontend run dev
+   ```
+
+Open [http://localhost:5173](http://localhost:5173). The frontend proxies `/api` to the backend at [http://localhost:5000/api/health](http://localhost:5000/api/health).
+
+## Checks
+
+```powershell
+node --test backend/tests
+npm --prefix frontend run build
 ```
-Terminal 2:
-```sh
-cd frontend
-npm install
-npm run dev
-```
-Open http://localhost:5173 and click Test backend connection. Backend health: http://localhost:5000/api/health. Copy backend/.env.example to backend/.env if configuring credentials. Never commit real keys. Vite proxies /api to port 5000 for local development.
 
-## Team workflow
-The team leader is listed in .github/CODEOWNERS. Enable main branch protection and required code-owner reviews in GitHub settings. Each developer creates a feature branch from updated main and opens a PR. The leader reviews before merging.
+## Project docs and team workflow
 
-- Frontend 1: feature/homepage — onboarding and pages.
-- Frontend 2: feature/tutorial-ui — interactive tutorial components.
-- Backend 1: feature/ai-integration — AI services.
-- Backend 2: feature/lesson-api — lesson routes and data.
+- [MVP.md](MVP.md): product scope and learning journey.
+- [API.md](API.md): frontend and backend interface.
+- [DESIGN.md](DESIGN.md): visual guidelines.
+- [Database design](docs/DATABASE_DESIGN.md): local data model and completion rules.
+- [TASKS.md](TASKS.md): integration work and acceptance checks.
+- [AGENTS.md](AGENTS.md): contributor rules.
 
-## Project documentation
-Read AGENTS.md, MVP.md, API.md, DESIGN.md, docs/DATABASE_DESIGN.md, TASKS.md, SKILLS.md and AI_MISTAKES.md before coding. Record confirmed AI mistakes and verification in AI_MISTAKES.md. Empty folders contain .gitkeep so Git tracks them.
-
-## Integration status on main
-
-The frontend is a health-check starter. The backend implements `/api/health`, the static lesson list and detail routes, and a basic Gemini-backed `/api/chat` that currently accepts only `message` and returns `{ "reply": "..." }`. Authentication, evaluation, and database-backed progress are not yet integrated on main. `MVP.md` and `API.md` describe the intended MVP; see `TASKS.md` for small PR assignments and acceptance checks. The chat service needs `GEMINI_API_KEY` in the backend environment.
+Work on feature branches and open focused pull requests. The team leader reviews and approves PRs before they are merged into `main`.

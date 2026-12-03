@@ -1,7 +1,7 @@
 # AI Agent Instructions
 
 ## Before each task
-Read `README.md`, `DESIGN.md`, `SKILLS.md`, and `AI_MISTAKES.md`. Inspect the relevant code before editing.
+Read `README.md`, `MVP.md`, `API.md`, `DESIGN.md`, `docs/DATABASE_DESIGN.md`, `TASKS.md`, `SKILLS.md`, and `AI_MISTAKES.md`. Inspect the relevant code before editing.
 
 ## Scope and structure
 - Change only what the user requested and the files needed to make it work. Ask before expanding scope. Preserve unrelated work and skip unrelated refactors, renames, and formatting.
@@ -23,3 +23,4 @@ Before editing, confirm the assigned feature branch and run `git status --short`
 - For each changed API endpoint, verify the documented HTTP status and JSON shape for a successful request and a relevant error.
 - Record confirmed new mistakes and prevention steps in `AI_MISTAKES.md` without credentials.
 - Report changed files, checks actually run, known issues, and dependency changes.
+- Review merged files and behavior on an updated local `main` branch; do not infer integration from branch or PR descriptions.

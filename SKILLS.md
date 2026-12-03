@@ -15,4 +15,4 @@ Separate routes, controllers and services. Validate inputs, handle errors, use c
 Structured responses, prompt evaluation, beginner-friendly feedback, error handling and safe input handling.
 
 ## MVP constraints
-Use JSON lesson data and localStorage for basic progress. Avoid unnecessary frameworks and dependencies. Agree on API contracts before implementing.
+Use lesson IDs `1`, `2`, and `3` and SQLite-backed user progress for the MVP. Store only non-sensitive UI preferences in localStorage; authenticated progress belongs in the database. Avoid unnecessary frameworks and dependencies. Follow the agreed `API.md` contract before implementing.

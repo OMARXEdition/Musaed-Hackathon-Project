@@ -1,8 +1,9 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import logo from '../assets/sanad-logo.png';
-import RobotMascot from '../components/RobotMascot.jsx';
+import ChatRobotMascot from '../components/ChatRobotMascot.jsx';
 import WelcomeTip from '../components/WelcomeTip.jsx';
 import { getDemoReply } from '../services/demoChat.js';
+import './ChatPage.css';
 
 const composerLabel = 'ماذا تريد أن تتعلّم اليوم؟';
 
@@ -111,10 +112,10 @@ export default function ChatPage() {
       {!isActive && <ChatCircuits />}
       <header className="chat-masthead">
         <h1 className="chat-logo">
-          <img src={logo} alt="سند" width="1254" height="1254" fetchPriority="high" />
+          <img src={logo} alt="سند" width="844" height="417" fetchPriority="high" />
         </h1>
         <div className="chat-mascot">
-          <RobotMascot />
+          <ChatRobotMascot />
           {!isActive && <WelcomeTip isTyping={draft.length > 0} />}
         </div>
       </header>

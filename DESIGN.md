@@ -21,11 +21,11 @@ A friendly, gamified AI learning platform for people of all ages.
 ## Screens
 Homepage, onboarding, level selection, interactive tutorial, challenge, completion.
 
-### Login and onboarding (MVP)
+### Login and registration (MVP)
 - Center the login form horizontally and vertically on a full-screen `#F5F8FC` background. Use one responsive, restrained form card with comfortable spacing.
-- Keep the form to username, email, and password with a password visibility toggle. Show field validation errors only after that field is touched or the form is submitted.
+- Use email and password fields only for registration and login; do not request a username. Include a password visibility toggle. Show field validation errors only after that field is touched or the form is submitted.
 - Use the approved blue palette, simple labels, subtle borders, and visible keyboard focus.
-- Mark form submission as a demo until the backend team agrees on an authentication contract. Preserve the starter backend health check through a discreet local utility control.
+- Use the authentication endpoints and HTTP-only session cookie defined in `API.md` when they are implemented. Until then, do not display a successful login or saved account for a demo-only submission. Preserve the starter backend health check through a discreet local utility control.
 
 ### Robot mascot
 - Use an original 32 × 32 SVG pixel grid scaled to approximately 96 px tall, with crisp stepped edges, an oversized dark navy face, expressive light-blue pixel eyes, and a compact blue body, arms, and legs.

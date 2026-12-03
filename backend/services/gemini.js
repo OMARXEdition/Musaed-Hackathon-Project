@@ -1,4 +1,4 @@
-const GENERATE_CONTENT_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent';
+const GENERATE_CONTENT_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
 const REQUEST_TIMEOUT_MS = 10000;
 
 async function getChatReply(message) {

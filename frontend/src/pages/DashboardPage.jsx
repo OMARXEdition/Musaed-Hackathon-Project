@@ -9,7 +9,7 @@ function SectionState({ loading, error, empty, onRetry }) {
   return null;
 }
 
-export default function DashboardPage({ user, onLogout, onOpenLesson }) {
+export default function DashboardPage({ user, onLogout, onOpenLesson, onOpenCompletion }) {
   const [lessons, setLessons] = useState([]);
   const [progress, setProgress] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -22,6 +22,7 @@ export default function DashboardPage({ user, onLogout, onOpenLesson }) {
     setLoading(true);
     setLessonError('');
     setProgressError('');
+    setProgress(null);
     const [lessonResult, progressResult] = await Promise.allSettled([getLessons(), getProgress()]);
     if (lessonResult.status === 'fulfilled') {
       const data = lessonResult.value;
@@ -67,6 +68,7 @@ export default function DashboardPage({ user, onLogout, onOpenLesson }) {
             <p>أكملت {completed} من {total} مهام · متبقٍ {remaining}</p></>
             : loading ? <p className="dashboard-message" role="status">جارٍ تحميل تقدّمك…</p>
               : <p className="dashboard-message">لم تتوفر بيانات التقدّم بعد.</p>}
+          {progress?.currentLesson === null && percentage === 100 && <button className="text-button" onClick={onOpenCompletion}>عرض إكمال المسار</button>}
         </div>
         {logoutError && <p className="dashboard-error" role="alert">{logoutError}</p>}
         {progressError && <SectionState loading={false} error={progressError} onRetry={load} />}

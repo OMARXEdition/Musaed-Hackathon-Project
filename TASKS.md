@@ -29,15 +29,15 @@
 
 ## Small PR assignments
 
-### PR 1 — SQLite schema, seed lessons, and progress service
+### PR 1 — SQLite schema, lesson data, and progress service
 
-**Owner:** Ammar. **Depends on:** this contract being approved. **Scope:** `backend/data/`, a shared progress service, the database-file ignore rule, and focused tests. Do not add auth or AI routes.
+**Owner:** Ammar. **Depends on:** this contract being approved. **Scope:** SQLite schema, seed or migrate the three records from the existing `backend/data/lessons.json`, a shared progress service, the database-file ignore rule, and focused tests. Preserve the merged lesson read routes and their JSON shapes. Do not add auth or AI routes.
 
 **Interface:** provide one operation such as `completeLesson(userId, lessonId, score)` that validates IDs and score, upserts one completed row, preserves first completion time, and returns the stored result.
 
 **Acceptance checks:**
 
-- [ ] Fresh database has normalized unique user email, fixed lesson IDs `1`–`3`, and a unique `(user_id, lesson_id)` progress key.
+- [ ] Fresh database has normalized unique user email, lesson IDs `1`–`3` matching the merged catalog, and a unique `(user_id, lesson_id)` progress key.
 - [ ] Foreign keys are enforced; two users' progress stays separate.
 - [ ] Repeating `completeLesson` leaves one row and never lowers the score.
 - [ ] The SQLite file is ignored by Git, and tests use a disposable database.
@@ -53,20 +53,20 @@
 - [ ] Session cookie is HTTP-only, `SameSite=Lax`, and `Secure` in production; logout and expiry invalidate it.
 - [ ] Protected endpoints return 401 without a valid session; cross-origin cookie and CSRF behavior are checked.
 
-### PR 3 — Lessons and progress API
+### PR 3 — Progress API and safety quiz
 
-**Owner:** Ammar. **Depends on:** PRs 1–2. **Scope:** `GET /api/lessons`, `GET /api/lessons/:id`, `GET /api/progress`, and the lesson-3 `POST /api/progress/complete` route.
+**Owner:** Ammar. **Depends on:** PRs 1–2. **Scope:** `GET /api/progress` and the lesson-3 `POST /api/progress/complete` route. Both lesson read routes are already on `main`; preserve their behavior when moving lesson data to SQLite.
 
 **Acceptance checks:**
 
-- [ ] Lesson list and details expose the three fixed IDs and Arabic content; unknown ID returns 404.
+- [ ] The existing lesson list and detail endpoints still expose the three fixed IDs and Arabic content; unknown ID still returns 404.
 - [ ] Progress is derived from the authenticated user and returns the documented shape and percentage.
 - [ ] Only lesson `3` accepts a safety answer; a wrong answer writes nothing and a correct answer writes score `100` through the shared service.
 - [ ] Repeated correct answers are idempotent; another user's ID in the request cannot select their progress.
 
 ### PR 4 — Align the existing Gemini chat route
 
-**Owner:** Muhamed. **Depends on:** PRs 2–3. **Scope:** current `backend/routes/chat.js` and `backend/services/gemini.js`; reuse the existing server route structure.
+**Owner:** Muhamed. **Depends on:** PRs 1–2. **Scope:** current `backend/routes/chat.js` and `backend/services/gemini.js`; reuse the existing server route structure.
 
 **Acceptance checks:**
 
@@ -77,7 +77,7 @@
 
 ### PR 5 — Prompt evaluation and progress handoff
 
-**Owner:** Muhamed. **Depends on:** PRs 1–3. **Scope:** `POST /api/evaluate`, AI evaluation logic, and tests. Call Ammar's shared progress service; do not duplicate SQL or progress rules.
+**Owner:** Muhamed. **Depends on:** PRs 1–2. **Scope:** `POST /api/evaluate`, AI evaluation logic, and tests. Call Ammar's shared progress service; do not duplicate SQL or progress rules.
 
 **Acceptance checks:**
 
@@ -112,4 +112,4 @@
 
 After each approved PR merges, the team leader updates local `main` with `git pull --ff-only origin main`, inspects the merged files, and runs that PR's acceptance checks against `main`. Branch descriptions and PR claims are not evidence of integrated behavior. Before the demo, run the complete register → login → three lessons → logout → login → resume journey for two separate users; verify database persistence, error paths, and mobile/keyboard behavior. Record actual commands and results in the PR or `AI_MISTAKES.md` when a confirmed issue is found.
 
-**Observed `main` baseline (2026-12-03, commit `eea02d7`):** The frontend is a health-check starter. Its `npm run build` passed. Backend syntax checks passed. With `GEMINI_API_KEY` unset, local HTTP checks returned 200 for `GET /api/health`, 400 for an empty `POST /api/chat`, 503 for a valid chat request, and 404 for `GET /api/auth/me`, `GET /api/lessons`, and `GET /api/progress`. No live Gemini request or end-to-end authenticated journey was tested. The documentation branch changes no backend or frontend code.
+**Observed `main` baseline (2026-12-03, commit `1cedf28`):** The frontend is a health-check starter. Its `npm run build` passed on the preceding main commit; backend syntax checks and lesson JSON parsing passed on `1cedf28`. Local HTTP checks on `1cedf28` returned 200 for health, 200 for the lesson list with IDs `1,2,3`, 200 for lesson `1`, 404 for an unknown lesson, and 404 for auth and progress. Earlier checks with `GEMINI_API_KEY` unset returned 400 for an empty chat request and 503 for a valid chat request. No live Gemini request or end-to-end authenticated journey was tested. The documentation branch changes no backend or frontend code.

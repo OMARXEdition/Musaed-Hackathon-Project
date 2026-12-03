@@ -31,4 +31,4 @@ Read AGENTS.md, MVP.md, API.md, DESIGN.md, docs/DATABASE_DESIGN.md, TASKS.md, SK
 
 ## Integration status on main
 
-The frontend is a health-check starter. The backend implements `/api/health` and a basic Gemini-backed `/api/chat` that currently accepts only `message` and returns `{ "reply": "..." }`. Authentication, lessons, evaluation, and database-backed progress are not yet integrated on main. `MVP.md` and `API.md` describe the intended MVP; see `TASKS.md` for small PR assignments and acceptance checks. The chat service needs `GEMINI_API_KEY` in the backend environment.
+The frontend is a health-check starter. The backend implements `/api/health`, the static lesson list and detail routes, and a basic Gemini-backed `/api/chat` that currently accepts only `message` and returns `{ "reply": "..." }`. Authentication, evaluation, and database-backed progress are not yet integrated on main. `MVP.md` and `API.md` describe the intended MVP; see `TASKS.md` for small PR assignments and acceptance checks. The chat service needs `GEMINI_API_KEY` in the backend environment.

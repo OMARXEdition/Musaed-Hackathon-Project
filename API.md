@@ -12,7 +12,7 @@ Version: 1.2
 - Authentication is required for AI interactions and user progress endpoints.
 - User identity must be determined from the authenticated session, not from a user ID supplied by the frontend.
 - Agree on contract changes with the team before implementation.
-- On `main`, `/api/health` and a basic `/api/chat` are implemented. The current chat route is not authenticated and returns only `{ "reply": "..." }`; it must be aligned with this contract before frontend integration. Other endpoints are not yet implemented.
+- On `main`, `/api/health`, both lesson read routes, and a basic `/api/chat` are implemented. The current chat route is not authenticated and returns only `{ "reply": "..." }`; it must be aligned with this contract before frontend integration. Auth, evaluation, and progress endpoints are not yet implemented.
 
 ### Confirmed MVP decisions
 

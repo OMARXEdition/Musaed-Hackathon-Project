@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import robotArtwork from '../assets/sanad-robot.png';
+import leftLegArtwork from '../assets/sanad-robot-leg-left.png';
+import rightLegArtwork from '../assets/sanad-robot-leg-right.png';
 import './RobotMascot.css';
 
 const ROBOT_WIDTH = 72;
@@ -25,6 +27,9 @@ export default function RobotMascot({ passwordFocused = false, celebrating = fal
     let pauseUntil = 0;
     let direction = 1;
     let layout = {};
+    let pointer = { x: -1000, y: -1000 };
+    let pointerOnRobot = false;
+    let surpriseTimer = 0;
 
     const updateLayout = () => {
       layout = {
@@ -34,6 +39,24 @@ export default function RobotMascot({ passwordFocused = false, celebrating = fal
       };
     };
     const place = () => { anchor.style.transform = `translate3d(${x}px, ${y}px, 0)`; };
+    const updatePointerInteraction = () => {
+      if (reduceMotion.matches) return;
+      const bounds = anchor.getBoundingClientRect();
+      const cardBounds = card.getBoundingClientRect();
+      const insideMascot = pointer.x >= bounds.left && pointer.x <= bounds.right
+        && pointer.y >= bounds.top && pointer.y <= bounds.bottom;
+      const coveredByCard = pointer.x >= cardBounds.left && pointer.x <= cardBounds.right
+        && pointer.y >= cardBounds.top && pointer.y <= cardBounds.bottom;
+      const overRobot = insideMascot && !coveredByCard;
+      if (overRobot && !pointerOnRobot) {
+        anchor.classList.remove('is-surprised');
+        void anchor.offsetWidth;
+        anchor.classList.add('is-surprised');
+        window.clearTimeout(surpriseTimer);
+        surpriseTimer = window.setTimeout(() => anchor.classList.remove('is-surprised'), 560);
+      }
+      pointerOnRobot = overRobot;
+    };
     const chooseDestination = (now) => {
       updateLayout();
       direction *= -1;
@@ -87,9 +110,11 @@ export default function RobotMascot({ passwordFocused = false, celebrating = fal
         }
         place();
       }
+      updatePointerInteraction();
       frame = requestAnimationFrame(tick);
     };
     const onPointerMove = (event) => {
+      pointer = { x: event.clientX, y: event.clientY };
       if (reduceMotion.matches) return;
       const bounds = anchor.getBoundingClientRect();
       const centerX = bounds.left + bounds.width * 0.425;
@@ -101,6 +126,7 @@ export default function RobotMascot({ passwordFocused = false, celebrating = fal
     };
     const start = () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(surpriseTimer);
       updateLayout();
       anchor.style.display = innerWidth <= 760 || innerHeight < 300 ? 'none' : '';
       if (anchor.style.display === 'none') return;
@@ -126,15 +152,20 @@ export default function RobotMascot({ passwordFocused = false, celebrating = fal
       observer.disconnect();
       removeEventListener('resize', start);
       removeEventListener('pointermove', onPointerMove);
+      window.clearTimeout(surpriseTimer);
       reduceMotion.removeEventListener('change', start);
     };
   }, []);
 
   return (
     <div ref={anchorRef} className={`mascot-anchor is-resting${passwordFocused ? ' covers-eyes' : ''}${celebrating ? ' is-celebrating' : ''}`} aria-hidden="true">
-      <img className="mascot-art" src={robotArtwork} alt="" draggable="false" />
-      <span className="robot-eye-mask robot-eye-mask-left"><i className="robot-eye" /></span>
-      <span className="robot-eye-mask robot-eye-mask-right"><i className="robot-eye" /></span>
+      <div className="mascot-parts">
+        <img className="robot-leg robot-leg-left" src={leftLegArtwork} alt="" draggable="false" />
+        <img className="robot-leg robot-leg-right" src={rightLegArtwork} alt="" draggable="false" />
+        <img className="mascot-art" src={robotArtwork} alt="" draggable="false" />
+        <span className="robot-eye-mask robot-eye-mask-left"><i className="robot-eye" /></span>
+        <span className="robot-eye-mask robot-eye-mask-right"><i className="robot-eye" /></span>
+      </div>
     </div>
   );
 }

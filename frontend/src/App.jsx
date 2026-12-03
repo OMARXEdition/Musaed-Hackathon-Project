@@ -6,7 +6,8 @@ import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import LessonPage from './pages/LessonPage.jsx';
 import CompletionPage from './pages/CompletionPage.jsx';
-import { ApiError, checkHealth, getCurrentUser, logoutUser } from './services/api.js';
+import AdminPage from './pages/AdminPage.jsx';
+import { ApiError, checkHealth, getCurrentUser, getAdminDashboard, logoutUser } from './services/api.js';
 
 function BackendStatus() {
   const [status, setStatus] = useState('لم يتم الفحص بعد');
@@ -23,6 +24,7 @@ function BackendStatus() {
 
 export default function App() {
   const [user, setUser] = useState(null);
+  const [adminUserId, setAdminUserId] = useState(null);
   const [sessionChecked, setSessionChecked] = useState(false);
   const [bootstrapError, setBootstrapError] = useState('');
   const [route, setRoute] = useState(() => window.location.hash.slice(1) || (/^\/chat\/?$/.test(window.location.pathname) ? 'chat' : 'home'));
@@ -54,6 +56,12 @@ export default function App() {
 
   useEffect(() => { restoreSession(); }, [restoreSession]);
   useEffect(() => {
+    let active = true;
+    setAdminUserId(null);
+    if (user) getAdminDashboard().then(() => { if (active) setAdminUserId(user.id); }).catch(() => {});
+    return () => { active = false; };
+  }, [user]);
+  useEffect(() => {
     const target = document.querySelector('main h1, main');
     if (target) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
   }, [route, user, sessionChecked]);
@@ -62,13 +70,13 @@ export default function App() {
 
   const lessonMatch = /^lessons\/([1-3])$/.exec(route);
   return <>
-    {user && <AppHeader route={route} onLogout={async () => { await logoutUser(); setUser(null); navigate('login'); }} />}
+    {user && <AppHeader route={route} isAdmin={adminUserId !== null && adminUserId === user.id} onLogout={async () => { await logoutUser(); setUser(null); navigate('login'); }} />}
     {route === 'health' ? <BackendStatus /> : user
-      ? ['home', 'login', 'top', 'journeys', 'how-it-works', 'why-us'].includes(route) ? <HomePage /> : route === 'chat' ? <ChatPage /> : lessonMatch
+      ? route === 'admin' ? <AdminPage /> : ['home', 'login', 'top', 'journeys', 'how-it-works', 'why-us'].includes(route) ? <HomePage /> : route === 'chat' ? <ChatPage /> : lessonMatch
         ? <LessonPage key={lessonMatch[1]} lessonId={lessonMatch[1]} navigate={navigate} />
         : route === 'complete' ? <CompletionPage navigate={navigate} />
           : <DashboardPage user={user} onLogout={() => { setUser(null); navigate('login'); }} onOpenLesson={id => navigate(`lessons/${id}`)} onOpenCompletion={() => navigate('complete')} />
-      : <LoginPage onAuthenticated={(authenticatedUser) => { setUser(authenticatedUser); setBootstrapError(''); if (!lessonMatch && route !== 'complete') navigate('home'); }} bootstrapError={bootstrapError} onRetryBootstrap={restoreSession} />}
+      : <LoginPage onAuthenticated={(authenticatedUser) => { setUser(authenticatedUser); setBootstrapError(''); if (!lessonMatch && route !== 'complete' && route !== 'admin') navigate('home'); }} bootstrapError={bootstrapError} onRetryBootstrap={restoreSession} />}
     <button className="utility-link" type="button" onClick={() => navigate(route === 'health' ? 'home' : 'health')}>
       {route === 'health' ? 'العودة إلى سند' : 'فحص الخادم'}
     </button>

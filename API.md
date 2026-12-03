@@ -398,6 +398,16 @@ Never expose stack traces, database credentials or internal provider errors.
 
 ## 10. Development Rules
 
+### Admin dashboard (feature/admin-dashboard)
+
+`GET /api/admin/dashboard` uses the existing cookie session and checks SQLite admin membership on every request.
+Success `200`: `{ "totalUsers": 2, "users": [{ "id": "1", "email": "admin@example.com" }, { "id": "2", "email": "learner@example.com" }] }`.
+Accounts are returned in ID order, including administrators. Only IDs and emails are public in this response.
+Missing, expired, or invalid sessions return `401` with `{ "error": "يرجى تسجيل الدخول." }`.
+Signed-in non-admins return `403` with `{ "error": "هذه الصفحة متاحة للمشرفين فقط." }`.
+Database read failures return `500` with an Arabic error. Responses use `Cache-Control: no-store`.
+Admin privileges cannot be requested during registration. Provision a new admin locally with `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables, then run `node scripts/createAdmin.js` from `backend/`. No default admin credentials are committed. This additive contract is for team review with the admin feature.
+
 - Frontend and backend must follow the same API contract.
 - Frontend developers may use mock responses until backend endpoints are available.
 - Do not change endpoint names or response fields without notifying the team.

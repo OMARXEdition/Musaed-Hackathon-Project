@@ -22,6 +22,9 @@ function openAuthDatabase(dbPath) {
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     expires_at INTEGER NOT NULL
   )`);
+  db.exec(`CREATE TABLE IF NOT EXISTS admin_users (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE
+  )`);
   return db;
 }
 

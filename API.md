@@ -1,6 +1,6 @@
 # Musaed — API Contract
 
-Version: 1.1
+Version: 1.2
 
 ## 1. General Rules
 
@@ -12,7 +12,15 @@ Version: 1.1
 - Authentication is required for AI interactions and user progress endpoints.
 - User identity must be determined from the authenticated session, not from a user ID supplied by the frontend.
 - Agree on contract changes with the team before implementation.
-- Only the health endpoint is currently implemented. Other endpoints are proposed contracts.
+- On `main`, `/api/health` and a basic `/api/chat` are implemented. The current chat route is not authenticated and returns only `{ "reply": "..." }`; it must be aligned with this contract before frontend integration. Other endpoints are not yet implemented.
+
+### Confirmed MVP decisions
+
+- Registration and login accept email and password only. There is no username field.
+- Use SQLite for MVP accounts, lessons, persistent server-side sessions, and progress. The deployed database file requires persistent storage.
+- Use an opaque session ID in an HTTP-only cookie. Set `Secure` in production and `SameSite=Lax`; expire and invalidate sessions server-side. Do not use browser-stored bearer tokens. Serve the frontend and API from the same site for the MVP (the Vite proxy is same-origin locally). The frontend sends cookies with `credentials: 'include'`; if origins differ, configure credentialed CORS for the exact frontend origin and CSRF protection. A cross-site deployment needs a separate cookie review before implementation.
+- Lesson IDs are fixed: `1` Understanding AI (`chat`), `2` Writing and Improving Prompts (`prompt`), `3` AI Safety and Critical Thinking (`quiz`).
+- Ammar owns the shared progress-writing service. Muhamed's evaluation handler calls it after a passing evaluation; Ammar's safety-quiz handler calls the same service after a correct answer. Neither handler accepts a user ID from the client.
 
 ## 2. Health Check
 
@@ -57,11 +65,13 @@ Response — 201 Created:
 
 Requirements:
 
+- Accept only `email` and `password` as account fields for the MVP.
 - Validate email and password.
 - Prevent duplicate email registration.
 - Hash passwords before database storage.
 - Never return passwords or password hashes.
 - Establish an authenticated session after successful registration.
+- Set the HTTP-only session cookie on success; do not return a bearer token.
 
 ### POST /api/auth/login
 
@@ -88,11 +98,13 @@ Response — 200 OK:
 }
 ```
 
-Establish a secure authenticated session.
+Establish a secure authenticated session and set the HTTP-only session cookie. Do not return a bearer token.
 
 ### POST /api/auth/logout
 
 Terminate the authenticated session.
+
+Invalidate the server-side session and clear its cookie.
 
 Response — 200 OK:
 
@@ -202,6 +214,7 @@ Response — 200 OK:
 
 Requirements:
 
+- `lessonId` must be `1` or `2` for the MVP; lesson `3` uses the safety-quiz endpoint.
 - Validate user input and lesson ID.
 - Respond in beginner-friendly Arabic.
 - Support Arabic dialects.
@@ -241,11 +254,13 @@ Response — 200 OK:
 
 Requirements:
 
-- Score must be between 0 and 100.
-- Evaluate clarity, context and relevance to the lesson objective.
+- Accept `lessonId` `1` or `2` only. A successful chat response by itself never completes lesson `1`.
+- Score must be an integer between 0 and 100.
+- Evaluate clarity, context and relevance to the lesson objective. Lesson `1` asks the user to request a clear explanation of the example message; lesson `2` asks for a reply with clear intent and instructions.
+- The backend sets `success` to `true` only for a validated score of at least `70`. A lower or invalid score fails and does not write progress.
 - Provide supportive educational feedback.
 - The backend determines whether the user passes.
-- Save successful lesson completion to the database.
+- On a pass, Muhamed's evaluation handler calls Ammar's shared progress service to upsert `(authenticated user ID, lesson ID, score)` before returning success. A failed write must return an error rather than claim completion.
 - Return `nextLevel: null` if there is no next lesson or the user has not passed.
 - Repeated successful submissions must not create duplicate progress records.
 
@@ -267,6 +282,8 @@ Response — 200 OK:
   "completionPercentage": 67
 }
 ```
+
+`currentLesson` is the first incomplete lesson ID; it is `null` after all three lessons are completed. `completionPercentage` is the rounded percentage of the three fixed lessons completed.
 
 ### POST /api/progress/complete
 
@@ -296,8 +313,11 @@ Response — 200 OK:
 
 Requirements:
 
+- Accept only lesson `3` for this endpoint. The example correct answer ID is `verify-original-message`; the backend owns the answer key and checks it. A wrong answer does not write progress.
 - Validate the answer on the backend.
-- Save progress only when the completion condition is satisfied.
+- Ammar's handler calls the same shared progress service used by evaluation after a correct answer; store score `100` for this quiz pass.
+- Save progress only when the completion condition is satisfied, before returning success.
+- For a wrong answer, return 200 with `success: false`, an Arabic `feedback` message, and unchanged `completedLessons` and `completionPercentage`.
 - Prevent duplicate progress records.
 - Never accept another user's ID from the frontend.
 - Only modify the authenticated user's progress.

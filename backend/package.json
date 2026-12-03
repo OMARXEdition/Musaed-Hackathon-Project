@@ -1,1 +1,19 @@
-{"name":"ai-learning-backend","version":"0.1.0","private":true,"scripts":{"start":"node server.js","dev":"node --watch server.js"},"dependencies":{"express":"^5.1.0","cors":"^2.8.5","dotenv":"^16.5.0"}}
+{
+  "name": "ai-learning-backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "db:migrate": "node scripts/database.js migrate",
+    "db:seed": "node scripts/database.js seed",
+    "test:db": "node --test tests/database.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.1.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0"
+  }
+}

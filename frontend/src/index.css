@@ -49,4 +49,4 @@ button:focus-visible, a:focus-visible { outline: 2px solid #547ead; outline-offs
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-.brand-logo, .brand-logo-img, .chat-logo img, .app-brand img { mix-blend-mode: multiply; background: transparent; }
+.brand-logo, .brand-logo-img, .chat-logo img, .app-brand img { background: transparent; }

@@ -27,4 +27,8 @@ The team leader is listed in .github/CODEOWNERS. Enable main branch protection a
 - Backend 2: feature/lesson-api — lesson routes and data.
 
 ## Project documentation
-Read AGENTS.md, DESIGN.md, SKILLS.md, AI_MISTAKES.md and API.md before coding. Record confirmed AI mistakes and verification in AI_MISTAKES.md. Empty folders contain .gitkeep so Git tracks them. Only the health endpoint and basic frontend are implemented; the remaining features are team tasks.
+Read AGENTS.md, MVP.md, API.md, DESIGN.md, docs/DATABASE_DESIGN.md, TASKS.md, SKILLS.md and AI_MISTAKES.md before coding. Record confirmed AI mistakes and verification in AI_MISTAKES.md. Empty folders contain .gitkeep so Git tracks them.
+
+## Integration status on main
+
+The frontend is a health-check starter. The backend implements `/api/health`, the static lesson list and detail routes, and a basic Gemini-backed `/api/chat` that currently accepts only `message` and returns `{ "reply": "..." }`. Authentication, evaluation, and database-backed progress are not yet integrated on main. `MVP.md` and `API.md` describe the intended MVP; see `TASKS.md` for small PR assignments and acceptance checks. The chat service needs `GEMINI_API_KEY` in the backend environment.

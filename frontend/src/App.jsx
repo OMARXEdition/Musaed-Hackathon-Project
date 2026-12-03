@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import HomePage from './pages/HomePage.jsx';
+import ChatPage from './pages/ChatPage.jsx';
+import AppHeader from './components/AppHeader.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import LessonPage from './pages/LessonPage.jsx';
 import CompletionPage from './pages/CompletionPage.jsx';
-import { ApiError, checkHealth, getCurrentUser } from './services/api.js';
+import { ApiError, checkHealth, getCurrentUser, logoutUser } from './services/api.js';
 
 function BackendStatus() {
   const [status, setStatus] = useState('لم يتم الفحص بعد');
@@ -22,10 +25,18 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [sessionChecked, setSessionChecked] = useState(false);
   const [bootstrapError, setBootstrapError] = useState('');
-  const [route, setRoute] = useState(() => window.location.hash.slice(1) || 'dashboard');
+  const [route, setRoute] = useState(() => window.location.hash.slice(1) || (/^\/chat\/?$/.test(window.location.pathname) ? 'chat' : 'home'));
   const navigate = useCallback((destination) => { window.location.hash = destination; }, []);
   useEffect(() => {
-    const update = () => { setRoute(window.location.hash.slice(1) || 'dashboard'); window.scrollTo(0, 0); };
+    const update = () => {
+      const destination = window.location.hash.slice(1) || (/^\/chat\/?$/.test(window.location.pathname) ? 'chat' : 'home');
+      setRoute(destination);
+      requestAnimationFrame(() => {
+        const section = ['top', 'journeys', 'how-it-works', 'why-us'].includes(destination) && document.getElementById(destination);
+        if (section) section.scrollIntoView();
+        else window.scrollTo(0, 0);
+      });
+    };
     const expire = () => { setUser(null); setBootstrapError('انتهت الجلسة. يرجى تسجيل الدخول مجددًا.'); navigate('login'); };
     window.addEventListener('hashchange', update);
     window.addEventListener('session-expired', expire);
@@ -51,13 +62,14 @@ export default function App() {
 
   const lessonMatch = /^lessons\/([1-3])$/.exec(route);
   return <>
+    {user && <AppHeader route={route} onLogout={async () => { await logoutUser(); setUser(null); navigate('login'); }} />}
     {route === 'health' ? <BackendStatus /> : user
-      ? lessonMatch
+      ? ['home', 'login', 'top', 'journeys', 'how-it-works', 'why-us'].includes(route) ? <HomePage /> : route === 'chat' ? <ChatPage /> : lessonMatch
         ? <LessonPage key={lessonMatch[1]} lessonId={lessonMatch[1]} navigate={navigate} />
         : route === 'complete' ? <CompletionPage navigate={navigate} />
           : <DashboardPage user={user} onLogout={() => { setUser(null); navigate('login'); }} onOpenLesson={id => navigate(`lessons/${id}`)} onOpenCompletion={() => navigate('complete')} />
-      : <LoginPage onAuthenticated={(authenticatedUser) => { setUser(authenticatedUser); setBootstrapError(''); if (!lessonMatch && route !== 'complete') navigate('dashboard'); }} bootstrapError={bootstrapError} onRetryBootstrap={restoreSession} />}
-    <button className="utility-link" type="button" onClick={() => navigate(route === 'health' ? 'dashboard' : 'health')}>
+      : <LoginPage onAuthenticated={(authenticatedUser) => { setUser(authenticatedUser); setBootstrapError(''); if (!lessonMatch && route !== 'complete') navigate('home'); }} bootstrapError={bootstrapError} onRetryBootstrap={restoreSession} />}
+    <button className="utility-link" type="button" onClick={() => navigate(route === 'health' ? 'home' : 'health')}>
       {route === 'health' ? 'العودة إلى سند' : 'فحص الخادم'}
     </button>
   </>;

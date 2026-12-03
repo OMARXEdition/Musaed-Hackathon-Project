@@ -4,7 +4,8 @@ const cors = require('cors');
 const path = require('node:path');
 const { openAuthDatabase } = require('./services/auth');
 const { createAuthRouter } = require('./routes/auth');
-const { createSessionMiddleware } = require('./middleware/authSession');
+const { createSessionMiddleware } = require('./middleware/session');
+const { createProgressRouter } = require('./routes/progress');
 const { createChatRouter } = require('./routes/chat');
 
 function createApp({ dbPath = process.env.DATABASE_PATH || process.env.DB_PATH || path.join(__dirname, 'data/musaed.sqlite') } = {}) {
@@ -12,14 +13,15 @@ function createApp({ dbPath = process.env.DATABASE_PATH || process.env.DB_PATH |
   if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY);
   const frontendOrigin = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
   const db = openAuthDatabase(dbPath);
-  const sessions = createSessionMiddleware(db);
   app.locals.db = db;
   app.use(cors({ origin: frontendOrigin, credentials: true }));
+  const sessionMiddleware = createSessionMiddleware(db, frontendOrigin);
+  app.use('/api/progress', createProgressRouter(db, sessionMiddleware));
   app.use(express.json({ limit: '100kb' }));
   app.use('/api', require('./routes/health'));
   app.use('/api', require('./routes/lessons'));
-  app.use('/api/chat', sessions, createChatRouter(db, frontendOrigin));
-  app.use('/api/auth', sessions, createAuthRouter(db, frontendOrigin));
+  app.use('/api/chat', sessionMiddleware, createChatRouter(db));
+  app.use('/api/auth', createAuthRouter(db, frontendOrigin, sessionMiddleware));
   return app;
 }
 

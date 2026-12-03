@@ -12,14 +12,9 @@ const guidance = {
   },
 };
 
-function createChatRouter(db, frontendOrigin) {
+function createChatRouter(db) {
   const router = express.Router();
   router.post('/', async (req, res) => {
-    const origin = req.get('origin');
-    if (req.get('sec-fetch-site') === 'cross-site' ||
-        (origin && origin !== frontendOrigin && origin !== `${req.protocol}://${req.get('host')}`)) {
-      return res.status(403).json({ error: 'هذا الطلب غير مسموح.' });
-    }
     const userId = req.session?.userId;
     if (!userId || !db.prepare('SELECT id FROM users WHERE id = ?').get(userId)) {
       return res.status(401).json({ error: 'يرجى تسجيل الدخول.' });

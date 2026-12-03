@@ -11,6 +11,11 @@ test('new pages render with the project JSX runtime before their API requests fi
     const { default: CompletionPage } = await server.ssrLoadModule('/src/pages/CompletionPage.jsx');
     const { default: HomePage } = await server.ssrLoadModule('/src/pages/HomePage.jsx');
     const { default: AppHeader } = await server.ssrLoadModule('/src/components/AppHeader.jsx');
+    const { default: ChatPage } = await server.ssrLoadModule('/src/pages/ChatPage.jsx');
+    const chatMarkup = renderToString(React.createElement(ChatPage));
+    assert.match(chatMarkup, /dir="rtl"/);
+    assert.match(chatMarkup, /maxLength="4000"/i);
+    assert.doesNotMatch(chatMarkup, /وضع تجريبي|رد تجريبي/);
     const homeMarkup = renderToString(React.createElement(HomePage));
     assert.match(homeMarkup, /تعلّم بذكاء/);
     assert.match(homeMarkup, /href="#dashboard"/);

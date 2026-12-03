@@ -10,13 +10,18 @@ function getSessionCookie() {
 
 function createSessionMiddleware(db, frontendOrigin) {
   const router = express.Router();
+  const allowedOrigins = new Set([frontendOrigin]);
+  if (process.env.NODE_ENV !== 'production') {
+    allowedOrigins.add('http://localhost:5173');
+    allowedOrigins.add('http://127.0.0.1:5173');
+  }
   let sessions;
   router.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
     const origin = req.get('origin');
     if (req.method === 'POST' && (
       req.get('sec-fetch-site') === 'cross-site' ||
-      (origin && origin !== frontendOrigin && origin !== req.protocol + '://' + req.get('host'))
+      (origin && !allowedOrigins.has(origin) && origin !== req.protocol + '://' + req.get('host'))
     )) return res.status(403).json({ error: 'هذا الطلب غير مسموح.' });
     next();
   });

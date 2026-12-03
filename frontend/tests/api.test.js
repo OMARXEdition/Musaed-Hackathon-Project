@@ -2,6 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { completeSafetyQuiz, evaluatePrompt, getLesson, sendChat } from '../src/services/api.js';
 
+test('chat surfaces provider failures instead of returning a demo reply', async t => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ error: 'خدمة الذكاء الاصطناعي غير متاحة الآن.' }, { status: 503 }));
+  await assert.rejects(sendChat(1, 'رسالة', ''), error => error.status === 503 && error.message.includes('غير متاحة'));
+});
+
 test('safety submission sends the answer to the server with cookies and no client user ID or grade', async t => {
   let sent;
   t.mock.method(globalThis, 'fetch', async (url, options) => {
